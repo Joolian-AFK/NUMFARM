@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5024598376986604886}
   - component: {fileID: 2763378859368302396}
   m_Layer: 0
-  m_Name: Number Generator
+  m_Name: Numball Generator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7412958aafc603e4aac9032c10795837, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NumberGenerator
-  numberPrefab: {fileID: 8402705476588325910, guid: 794fd1ca00ae8d44cb90ea11c4ddc7b2, type: 3}
-  numberRange: {x: 1, y: 1}
+  numballManager: {fileID: 0}
+  valueRange: {x: 1, y: 1}
   spawnInterval: 5
+  ejectForce: 5
