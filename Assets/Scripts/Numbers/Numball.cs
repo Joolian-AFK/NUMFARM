@@ -9,18 +9,39 @@ public class Numball : MonoBehaviour
     public Renderer render;
     public TextMeshPro content;
 
+    // converting value into attributes
+    Vector2Int numberRange = new(1, 100);
+    Vector2 scaleRange = new(0.5f, 2.5f);
+    Vector2 weightRange = new(0f, 1f);
+
+    // main properties
     public int Number { get; private set; }
     public float Weight { get; private set; }
 
-    Coroutine scaleRoutine;         // to scale ball up and down
+    // scaling
+    Coroutine scaleRoutine;
     float scaleDuration = 0.25f;
 
-    // CALLED BY NUMBER GENERATOR TO SPAWN NUMBALL!
+    // color handling
+    MaterialPropertyBlock material;
+
+    void Awake()
+    {
+        material = new();       // needs to be initialized here otherwise Unity dies
+    }
+
     public void Spawn(Vector3 position, int number, Vector3 direction, float force)
     {
+        gameObject.SetActive(true);
+
         Teleport(position);
         SetNumber(number);
         Push(direction, force);
+    }
+
+    public void Despawn()
+    {
+        gameObject.SetActive(false);
     }
 
     void Teleport(Vector3 position)
@@ -63,9 +84,7 @@ public class Numball : MonoBehaviour
     // grabbed by the player
     public void Grab()
     {
-        // Numball is disabled and returns to pool
-        body.isKinematic = true;
-        SetScale(Vector3.zero);
+        Despawn();
     }
 
     public void SetScale(Vector3 newScale)
@@ -81,7 +100,8 @@ public class Numball : MonoBehaviour
 
     public void SetColor(Color newColor)
     {
-
+        material.SetColor("_BaseColor", newColor);
+        render.SetPropertyBlock(material);
     }
 
     // set scale overtime
@@ -107,16 +127,21 @@ public class Numball : MonoBehaviour
     // CONVERTING NUMBER INTO PROPERTIES
     Vector3 NumberToScale(int number)
     {
-        return Vector3.one;
+        float scale = Mathf.InverseLerp(numberRange.x, numberRange.y, number);
+        float scaleValue = Mathf.Lerp(scaleRange.x, scaleRange.y, scale);
+        return new(scaleValue, scaleValue, scaleValue);
     }
 
     Color NumberToColor(int number)
     {
-        return Color.black;
+        float hue = Mathf.InverseLerp(numberRange.x, numberRange.y, number);
+        return Color.HSVToRGB(hue, 0.5f, 0.5f);
     }
 
     float NumberToWeight(int number)
     {
-        return 1f;
+        float weight = Mathf.InverseLerp(numberRange.x, numberRange.y, number);
+        float weightValue = Mathf.Lerp(weightRange.x, weightRange.y, weight);
+        return weightValue;
     }
 }

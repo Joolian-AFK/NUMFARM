@@ -7,7 +7,8 @@ public class NumberGenerator : MonoBehaviour
     public NumballManager numballManager;
 
     [Header("ATTRIBUTES")]
-    public Vector2Int valueRange;
+    public Vector2Int numberRange;
+    public Transform spawnPoint;
     public float spawnInterval;
     public float ejectForce;
 
@@ -26,14 +27,14 @@ public class NumberGenerator : MonoBehaviour
             yield return spawnWait;
 
             // randomize value
-            int value = Random.Range(valueRange.x, valueRange.y);
+            int value = Random.Range(numberRange.x, numberRange.y);
 
             // randomize direction upward
             Vector3 direction = Random.insideUnitSphere;
             direction.y = Mathf.Abs(direction.y);
             direction.Normalize();
 
-            numballManager.SpawnNumball(transform.position, value, direction, ejectForce);
+            numballManager.SpawnNumball(spawnPoint.position, value, direction, ejectForce);
         }
     }
 }

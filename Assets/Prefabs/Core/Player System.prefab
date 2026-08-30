@@ -223,7 +223,7 @@ MonoBehaviour:
   playerBody: {fileID: 1325333437320300956}
   playerCamera: {fileID: 7689772641248796059}
   playerViewpoint: {fileID: 8237597094026691885}
-  speed: 5
+  speed: 10
   acceleration: 25
   cameraDamp: 10
   lookSensitivity: 50

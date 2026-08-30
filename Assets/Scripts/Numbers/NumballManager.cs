@@ -6,16 +6,32 @@ public class NumballManager : MonoBehaviour
     public GameObject numballPrefab;
 
     [Header("ATTRIBUTES")]
-    public int maxNumballs = 100000;    // number of maximum allowed balls
+    public int maxNumballs = 100;    // number of maximum allowed balls
+
+    // pooling
+    Numball[] numballPool;
+    int poolIndex = -1;
 
     void Start()
     {
-        // spawn pool of inactive Numballs
+        numballPool = new Numball[maxNumballs];
 
+        // spawn pool of inactive Numballs
+        for (int i = 0; i < maxNumballs; i++)
+        {
+            GameObject numballObject = Instantiate(numballPrefab, transform.position, Quaternion.identity, transform);
+            numballPool[i] = numballObject.GetComponent<Numball>();
+            numballPool[i].Despawn();
+        }
     }
 
     public void SpawnNumball(Vector3 position, int value, Vector3 direction, float force)
     {
-        // take last numball from pool, activate it, and spawn it at the generator
+        // advance index and wrap-around
+        poolIndex += 1;
+        if (poolIndex >= maxNumballs) poolIndex = 0;
+
+        // spawn numball
+        numballPool[poolIndex].Spawn(position, value, direction, force);
     }
 }
