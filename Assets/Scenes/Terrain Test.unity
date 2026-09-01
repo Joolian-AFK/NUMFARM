@@ -296,7 +296,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5239387796550861085, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 250
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5239387796550861085, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
       propertyPath: m_LocalPosition.z
@@ -401,7 +401,7 @@ Terrain:
   m_StaticShadowCaster: 0
   m_IgnoreQualitySettings: 0
   m_ReflectionProbeUsage: 1
-  m_MaterialTemplate: {fileID: 2100000, guid: 14242905ff9de81478f329bac42875a2, type: 2}
+  m_MaterialTemplate: {fileID: 2100000, guid: 84552f467084db04c9a0922008038d23, type: 2}
   m_BakeLightProbesForTrees: 1
   m_PreserveTreePrototypeLayers: 0
   m_DeringLightProbesForTrees: 1
@@ -445,6 +445,10 @@ MonoBehaviour:
   terrain: {fileID: 2094546665}
   terrainData: {fileID: 15600000, guid: 06c183cf10a489c4792bb3cb47d9bc7a, type: 2}
   heightMultiplier: 0.25
+  hillX: 500
+  hillZ: 300
+  hillHeightMultiplier: 0.1
+  hillRadius: 150
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
