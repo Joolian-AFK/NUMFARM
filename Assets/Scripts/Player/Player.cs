@@ -16,7 +16,6 @@ public class Player : MonoBehaviour
 
     [Header("JUMP")]
     public float jumpHeight = 5f;           // height of jump
-    bool grounded = false;
     float groundDistanceToJump = 0.25f;     // how far we can be from ground to be able to jump
 
     [Header("SENSITIVITY")]
@@ -30,8 +29,6 @@ public class Player : MonoBehaviour
     // tracking rotation of player
     float yaw = 0f;
     float pitch = 0f;
-
-    int jumpTries = 0;
 
     void Start()
     {

@@ -15,6 +15,12 @@ public class PlayerFlashlight : MonoBehaviour
     public Vector2Int flickerAmount = new(3, 6);
     Coroutine flickerRoutine;
 
+    void Start()
+    {
+        // off by default
+        flashlight.enabled = false;
+    }
+
     void Update()
     {
         // flashlight follows camera and smoothly rotates
