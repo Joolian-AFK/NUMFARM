@@ -3,20 +3,19 @@ using UnityEngine;
 public class PlayerHands : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
-    public Transform player;
-    public Transform handsRoot;
+    public Transform playerCamera;
 
     [Header("ANIMATION")]
-    public float adjustSpeed = 5f;
+    public float followSpeed = 10f;
+    public float rotationSpeed = 5f;
 
     void Update()
     {
         // follow player and face their direction
         transform.SetPositionAndRotation
         (
-            transform.position = handsRoot.position,
-            transform.rotation = Quaternion.Lerp(transform.rotation, player.rotation, Time.deltaTime * adjustSpeed)
+            transform.position = Vector3.Lerp(transform.position, playerCamera.position, Time.deltaTime * followSpeed),
+            transform.rotation = Quaternion.Lerp(transform.rotation, playerCamera.rotation, Time.deltaTime * rotationSpeed)
         );
-
     }
 }

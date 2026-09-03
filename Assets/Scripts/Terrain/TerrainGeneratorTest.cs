@@ -4,7 +4,7 @@ using UnityEngine;
 // This class is NOT used in the final game!!!! It is editor-only despite being a MonoBehaviour.
 // (there are pointless methods everywhere for learning purposes. I never generated terrain like this before!)
 
-public class TerrainGenerator : MonoBehaviour
+public class TerrainGeneratorTest : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public Terrain terrain;
