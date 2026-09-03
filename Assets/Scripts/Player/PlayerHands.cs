@@ -3,7 +3,7 @@ using UnityEngine;
 public class PlayerHands : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
-    public Transform playerCamera;
+    public Transform handsRoot;
 
     [Header("ANIMATION")]
     public float followSpeed = 10f;
@@ -14,8 +14,8 @@ public class PlayerHands : MonoBehaviour
         // follow player and face their direction
         transform.SetPositionAndRotation
         (
-            transform.position = Vector3.Lerp(transform.position, playerCamera.position, Time.deltaTime * followSpeed),
-            transform.rotation = Quaternion.Lerp(transform.rotation, playerCamera.rotation, Time.deltaTime * rotationSpeed)
+            transform.position = Vector3.Lerp(transform.position, handsRoot.position, Time.deltaTime * followSpeed),
+            transform.rotation = Quaternion.Lerp(transform.rotation, handsRoot.rotation, Time.deltaTime * rotationSpeed)
         );
     }
 }

@@ -13,6 +13,12 @@ public class Quota : MonoBehaviour
     bool won = false;
     public event Action<int, int> QuotaUpdate;
 
+    void Start()
+    {
+        // initial quota update so UI can sync
+        QuotaUpdate.Invoke(filledQuota, targetQuota);
+    }
+
     public void Fill(int number)
     {
         // fill quota

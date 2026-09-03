@@ -4,10 +4,11 @@ using UnityEngine.InputSystem;
 public class Player : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
-    public Rigidbody playerBody;            // to move the player
-    public Transform playerViewpoint;       // camera follows this viewpoint
-    public Transform playerFeet;            // to cast ray and check for ground below
+    public Rigidbody body;                  // to move the player
+    public Transform viewpoint;             // camera follows this viewpoint
+    public Transform feet;                  // to cast ray and check for ground below
     public PlayerFlashlight flashlight;     // to toggle flashlight
+    public PlayerAnimation animator;
     public LayerMask groundLayer;           // layer to check to enable jump
 
     [Header("MOVEMENT")]
@@ -40,7 +41,6 @@ public class Player : MonoBehaviour
     void Update()
     {
         Look();
-        // GroundCheck();
     }
 
     void FixedUpdate()
@@ -57,24 +57,13 @@ public class Player : MonoBehaviour
         pitch = Mathf.Clamp(pitch, -90f, 90f);
 
         // rotate view vertically
-        playerViewpoint.localRotation = Quaternion.Euler(pitch, 0f, 0f);
-    }
-
-    //void GroundCheck()
-    //{
-    //    // check if we are standing on ground
-    //    grounded = 
-    //}
-
-    bool IsGrounded()
-    {
-        return Physics.Raycast(playerFeet.position, Vector3.down, groundDistanceToJump, groundLayer);
+        viewpoint.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
 
     void Move()
     {
         // rotate horizontally based on mouse
-        playerBody.MoveRotation(Quaternion.Euler(0f, yaw, 0f));
+        body.MoveRotation(Quaternion.Euler(0f, yaw, 0f));
 
         // direction changes based on where the player is facing
         Vector3 moveDirection = transform.TransformDirection(moveInput);
@@ -83,12 +72,12 @@ public class Player : MonoBehaviour
         // calculate velocity to reach (without interfering with gravity)
         Vector3 targetVelocity = new(
             moveDirection.x * speed,
-            playerBody.linearVelocity.y,
+            body.linearVelocity.y,
             moveDirection.z * speed
         );
 
         // reach velocity overtime
-        playerBody.linearVelocity = Vector3.MoveTowards(playerBody.linearVelocity, targetVelocity, Time.fixedDeltaTime * acceleration);
+        body.linearVelocity = Vector3.MoveTowards(body.linearVelocity, targetVelocity, Time.fixedDeltaTime * acceleration);
     }
 
     void Jump()
@@ -101,10 +90,16 @@ public class Player : MonoBehaviour
             if (IsGrounded())
             {
                 // now jump
-                playerBody.linearVelocity = new(playerBody.linearVelocity.x, 0f, playerBody.linearVelocity.z);
-                playerBody.AddForce(Vector3.up * jumpHeight, ForceMode.Impulse);
+                body.linearVelocity = new(body.linearVelocity.x, 0f, body.linearVelocity.z);
+                body.AddForce(Vector3.up * jumpHeight, ForceMode.Impulse);
+                animator.Jump();
             }
         }
+    }
+
+    bool IsGrounded()
+    {
+        return Physics.Raycast(feet.position, Vector3.down, groundDistanceToJump, groundLayer);
     }
 
     // --- INPUT ---
