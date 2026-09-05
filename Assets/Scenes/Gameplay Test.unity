@@ -4115,6 +4115,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Calculator
       objectReference: {fileID: 0}
+    - target: {fileID: 4955640008349765707, guid: 0719ba6fe7f605b408fe9cc429a1e6a1, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5206002231476225970, guid: 0719ba6fe7f605b408fe9cc429a1e6a1, type: 3}
       propertyPath: m_Mesh
       value: 
