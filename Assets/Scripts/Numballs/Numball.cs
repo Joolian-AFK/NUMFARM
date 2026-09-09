@@ -151,6 +151,12 @@ public class Numball : MonoBehaviour
         render.SetPropertyBlock(material);
     }
 
+    // used by the inventory to display Numballs
+    public Color GetColor()
+    {
+        return material.GetColor("_BaseColor");
+    }
+
     // set scale overtime
     IEnumerator ScaleRoutine(Vector3 newScale, float duration)
     {
