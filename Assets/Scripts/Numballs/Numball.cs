@@ -9,11 +9,7 @@ public class Numball : MonoBehaviour
     public Renderer render;
     public TextMeshPro content;
     public Collider collision;
-
-    // converting value into attributes
-    Vector2Int numberRange = new(1, 100);
-    Vector2 scaleRange = new(0.5f, 2.5f);
-    Vector2 weightRange = new(0f, 1f);
+    NumballManager manager;
 
     // main properties
     public int Number { get; private set; }
@@ -21,7 +17,7 @@ public class Numball : MonoBehaviour
 
     // scaling
     Coroutine scaleRoutine;
-    float scaleDuration = 0.25f;
+    float scaleDuration = 0.125f;
 
     // color handling
     MaterialPropertyBlock material;
@@ -64,7 +60,7 @@ public class Numball : MonoBehaviour
         SetPhysics(true);
     }
 
-    void Push(Vector3 direction, float force)
+    public void Push(Vector3 direction, float force)
     {
         direction.Normalize();
 
@@ -81,9 +77,9 @@ public class Numball : MonoBehaviour
         content.text = Number.ToString();
 
         // number determines color, weight, and size
-        SetScale(NumberToScale(newNumber), scaleDuration);
-        SetColor(NumberToColor(newNumber));
-        Weight = NumberToWeight(newNumber);
+        SetScale(manager.NumberToScale(newNumber), scaleDuration);
+        SetColor(manager.NumberToColor(newNumber));
+        Weight = manager.NumberToWeight(newNumber);
     }
 
     // visual vacuum animation
@@ -177,24 +173,9 @@ public class Numball : MonoBehaviour
         scaleRoutine = null;
     }
 
-    // CONVERTING NUMBER INTO VISUAL PROPERTIES
-    Vector3 NumberToScale(int number)
+    // set manager without relying on public references
+    public void SetManager(NumballManager newManager)
     {
-        float scale = Mathf.InverseLerp(numberRange.x, numberRange.y, number);
-        float scaleValue = Mathf.Lerp(scaleRange.x, scaleRange.y, scale);
-        return new(scaleValue, scaleValue, scaleValue);
-    }
-
-    Color NumberToColor(int number)
-    {
-        float hue = Mathf.InverseLerp(numberRange.x, numberRange.y, number);
-        return Color.HSVToRGB(hue, 0.5f, 0.5f);
-    }
-
-    float NumberToWeight(int number)
-    {
-        float weight = Mathf.InverseLerp(numberRange.x, numberRange.y, number);
-        float weightValue = Mathf.Lerp(weightRange.x, weightRange.y, weight);
-        return weightValue;
+        manager = newManager;
     }
 }

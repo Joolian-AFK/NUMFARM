@@ -57,9 +57,19 @@
                     "priority": 0
                 },
                 {
-                    "name": "Vacuum",
+                    "name": "Primary Fire",
                     "type": "Button",
                     "id": "ad014d40-c9ac-4c8a-83b2-ddc774d3f166",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Secondary Fire",
+                    "type": "Button",
+                    "id": "a7572fdd-5e21-48e7-a432-ef6784ad1532",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -273,7 +283,7 @@
                     "interactions": "Press",
                     "processors": "",
                     "groups": "",
-                    "action": "Vacuum",
+                    "action": "Primary Fire",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -284,7 +294,29 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Vacuum",
+                    "action": "Primary Fire",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f07d2c89-8029-42ab-99f2-d4d77583f266",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "Press",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Secondary Fire",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "83076914-696a-4d0a-b089-2cfe010c9324",
+                    "path": "<Gamepad>/leftTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Secondary Fire",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

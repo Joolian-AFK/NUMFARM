@@ -14,9 +14,13 @@ public class PlayerInput : MonoBehaviour
 
     // actions
     public event Action FlashlightFired;
-    public event Action VacuumFired;
-    public event Action VacuumReleased;
     public event Action InteractFired;
+
+    public event Action PrimaryPressed;
+    public event Action PrimaryReleased;
+
+    public event Action SecondaryPressed;
+    public event Action SecondaryReleased;
 
     public void OnMove(InputAction.CallbackContext context)
     {
@@ -43,14 +47,24 @@ public class PlayerInput : MonoBehaviour
         FlashlightFired?.Invoke();
     }
 
-    public void OnVacuum(InputAction.CallbackContext context)
+    public void OnPrimaryFire(InputAction.CallbackContext context)
     {
         // press to use vacuum, release to stop
         if (context.started)
-            VacuumFired?.Invoke();
+            PrimaryPressed?.Invoke();
 
-        else if (context.canceled) 
-            VacuumReleased?.Invoke();
+        else if (context.canceled)
+            PrimaryReleased?.Invoke();
+    }
+
+    public void OnSecondaryFire(InputAction.CallbackContext context)
+    {
+        // press to use vacuum, release to stop
+        if (context.started)
+            SecondaryPressed?.Invoke();
+
+        else if (context.canceled)
+            SecondaryReleased?.Invoke();
     }
 
     public void OnInteract(InputAction.CallbackContext context)

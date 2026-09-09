@@ -34,7 +34,7 @@ public class NumberGenerator : MonoBehaviour
             direction.y = Mathf.Abs(direction.y);
             direction.Normalize();
 
-            numballManager.SpawnNumball(spawnPoint.position, value, direction, ejectForce);
+            numballManager.SpawnNumball(value, spawnPoint.position, direction, ejectForce);
         }
     }
 }

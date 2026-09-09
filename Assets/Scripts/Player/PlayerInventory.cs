@@ -4,14 +4,10 @@ using UnityEngine;
 
 public class PlayerInventory : MonoBehaviour
 {
-    public class NumballData
-    {
-        public int number;
-        public Color color;
-    }
+    public NumballManager manager;
 
     // Numballs the player has
-    List<NumballData> inventory;
+    List<int> inventory = new();
 
     // allows for other scripts to change when inventory changes
     public Action UpdateInventory;
@@ -19,22 +15,23 @@ public class PlayerInventory : MonoBehaviour
     // get a Numball
     public void Gain(Numball numball)
     {
-        NumballData numballData = new();
-        numballData.number = numball.Number;
-        numballData.color = numball.GetColor();
-
-        inventory.Add(numballData);
+        inventory.Add(numball.Number);
         UpdateInventory?.Invoke();
     }
 
     // remove and get last Numball grabbed
-    public NumballData PopLast()
+    public int PopLastNumber()
     {
+        if (IsEmpty())
+            return -1;
+
         int lastIndex = inventory.Count - 1;
 
-        NumballData lastNumball = inventory[lastIndex];
+        int lastNumber = inventory[lastIndex];
         inventory.RemoveAt(lastIndex);
 
-        return lastNumball;
+        return lastNumber;
     }
+
+    public bool IsEmpty() { return inventory.Count == 0; }
 }

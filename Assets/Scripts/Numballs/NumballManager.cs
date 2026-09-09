@@ -6,7 +6,12 @@ public class NumballManager : MonoBehaviour
     public GameObject numballPrefab;
 
     [Header("ATTRIBUTES")]
-    public int maxNumballs = 100;    // number of maximum allowed balls
+    public int maxNumballs = 100;                   // number of maximum allowed balls
+    public Vector2Int numberRange = new(1, 100);   // range from minimum to maximum numball value
+
+    // minimum and maximum Numball attributes based on value
+    public Vector2 scaleRange = new(0.5f, 2.5f);
+    public Vector2 weightRange = new(0f, 1f);
 
     // pooling
     Numball[] numballPool;
@@ -20,12 +25,14 @@ public class NumballManager : MonoBehaviour
         for (int i = 0; i < maxNumballs; i++)
         {
             GameObject numballObject = Instantiate(numballPrefab, transform.position, Quaternion.identity, transform);
-            numballPool[i] = numballObject.GetComponent<Numball>();
-            numballPool[i].Despawn();
+            Numball numball = numballObject.GetComponent<Numball>();
+            numball.SetManager(this);
+            numballPool[i] = numball;
+            numball.Despawn();
         }
     }
 
-    public void SpawnNumball(Vector3 position, int value, Vector3 direction, float force)
+    public Numball SpawnNumball(int value, Vector3 position, Vector3 direction, float force)
     {
         // advance index and wrap-around
         poolIndex += 1;
@@ -33,5 +40,27 @@ public class NumballManager : MonoBehaviour
 
         // spawn numball
         numballPool[poolIndex].Spawn(position, value, direction, force);
+        return numballPool[poolIndex];
+    }
+
+    // CONVERTING NUMBER INTO VISUAL PROPERTIES OF NUMBALL
+    public Vector3 NumberToScale(int number)
+    {
+        float scale = Mathf.InverseLerp(numberRange.x, numberRange.y, number);
+        float scaleValue = Mathf.Lerp(scaleRange.x, scaleRange.y, scale);
+        return new(scaleValue, scaleValue, scaleValue);
+    }
+
+    public Color NumberToColor(int number)
+    {
+        float hue = Mathf.InverseLerp(numberRange.x, numberRange.y, number);
+        return Color.HSVToRGB(hue, 0.5f, 0.5f);
+    }
+
+    public float NumberToWeight(int number)
+    {
+        float weight = Mathf.InverseLerp(numberRange.x, numberRange.y, number);
+        float weightValue = Mathf.Lerp(weightRange.x, weightRange.y, weight);
+        return weightValue;
     }
 }
