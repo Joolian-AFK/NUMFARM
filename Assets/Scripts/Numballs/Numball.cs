@@ -8,6 +8,7 @@ public class Numball : MonoBehaviour
     public Rigidbody body;
     public Renderer render;
     public TextMeshPro content;
+    public Collider collision;
 
     // converting value into attributes
     Vector2Int numberRange = new(1, 100);
@@ -25,6 +26,9 @@ public class Numball : MonoBehaviour
     // color handling
     MaterialPropertyBlock material;
 
+    // state variables
+    public bool Grabbable {get; private set;}
+
     void Awake()
     {
         material = new();       // needs to be initialized here otherwise Unity dies
@@ -37,26 +41,27 @@ public class Numball : MonoBehaviour
         Teleport(position);
         SetNumber(number);
         Push(direction, force);
+
+        Grabbable = true;
     }
 
     public void Despawn()
     {
+        Grabbable = false;
         gameObject.SetActive(false);
     }
 
     void Teleport(Vector3 position)
     {
         // turn off rigid body
-        body.linearVelocity = Vector3.zero;
-        body.angularVelocity = Vector3.zero;
-        body.isKinematic = true;
+        SetPhysics(false);
 
         // vanish
         transform.localScale = Vector3.zero;
 
         // teleport ball to position and reenable body
         transform.position = position;
-        body.isKinematic = false;
+        SetPhysics(true);
     }
 
     void Push(Vector3 direction, float force)
@@ -81,10 +86,52 @@ public class Numball : MonoBehaviour
         Weight = NumberToWeight(newNumber);
     }
 
-    // grabbed by the player
-    public void Grab()
+    // visual vacuum animation
+    public void Absorb(Transform destination, float duration)
     {
+        Grabbable = false;
+        SetPhysics(false);
+
+        if (scaleRoutine != null) StopCoroutine(scaleRoutine);
+        StartCoroutine(AbsorbRoutine(destination, duration));
+    }
+
+    IEnumerator AbsorbRoutine(Transform destination, float duration)
+    {
+        Vector3 initPosition = transform.position;
+        Vector3 initScale = transform.localScale;
+        float time = 0f;
+        float lerp;
+
+        while(time < duration)
+        {
+            time += Time.deltaTime;
+            lerp = time / duration;
+
+            transform.position = Vector3.Lerp(initPosition, destination.position, lerp);
+            transform.localScale = Vector3.Lerp(initScale, Vector3.zero, lerp);
+
+            yield return null;
+        }
+
+        // end routine
+        transform.position = destination.position;
+        transform.localScale = Vector3.zero;
         Despawn();
+    }
+
+    public void SetPhysics(bool enabled)
+    {
+        // reset physics
+        if (!enabled)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+
+        // enable collision and rigid body
+        collision.enabled = enabled;
+        body.isKinematic = !enabled;
     }
 
     public void SetScale(Vector3 newScale)
@@ -124,7 +171,7 @@ public class Numball : MonoBehaviour
         scaleRoutine = null;
     }
 
-    // CONVERTING NUMBER INTO PROPERTIES
+    // CONVERTING NUMBER INTO VISUAL PROPERTIES
     Vector3 NumberToScale(int number)
     {
         float scale = Mathf.InverseLerp(numberRange.x, numberRange.y, number);

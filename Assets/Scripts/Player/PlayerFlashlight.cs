@@ -4,6 +4,7 @@ using UnityEngine;
 public class PlayerFlashlight : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
+    public PlayerInput input;
     public Transform playerCamera;
     public Light flashlight;
 
@@ -62,4 +63,8 @@ public class PlayerFlashlight : MonoBehaviour
         // end routine
         flickerRoutine = null;
     }
+
+    // INPUT SUBSCRIPTION
+    void OnEnable() { input.FlashlightFired += Toggle; }
+    void OnDisable() { input.FlashlightFired -= Toggle; }
 }

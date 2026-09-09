@@ -322,6 +322,7 @@ MonoBehaviour:
   body: {fileID: 1452733124373304106}
   render: {fileID: 6883000829676837971}
   content: {fileID: 8365757186889938779}
+  collision: {fileID: 8293829291678511743}
 --- !u!54 &1452733124373304106
 Rigidbody:
   m_ObjectHideFlags: 0
