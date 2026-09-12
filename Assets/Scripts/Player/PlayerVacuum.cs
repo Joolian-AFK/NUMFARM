@@ -10,7 +10,12 @@ public class PlayerVacuum : MonoBehaviour
     public PlayerInventory inventory;       // to store Numballs vacuumed
 
     [Header("")]
-    public PlayerAnimator animator;         // to display vacuum gun animations
+    public Transform handTransform;         // follow hand when not used
+    public Transform vacuumTransform;       // follow this transform when vacuuming
+    public Transform aimTransform;          // follow this transform when aiming
+
+    [Header("")]
+    public Animator animator;               // to display vacuum gun animations
     public ParticleSystem dustParticles;    // to play animation while vacuuming
 
     [Header("")]
@@ -22,55 +27,109 @@ public class PlayerVacuum : MonoBehaviour
     public float vacuumSpread = 0.1f;       // vacuum will cover this spread
     public float ejectForce = 10f;          // how fast the ball is shot out
     public float verticalForce = 2.5f;      // add a slight vertical arc to the ball's movement
+    public float handAdjustSpeed = 100f;           // how fast the vacuum follows the hand when not used
+    public float aimAdjustSpeed = 50f;           // how fast the vacuum adjusts into aiming position
+    
 
     [Header("ANIMATION")]
     public float absorbAnimationDuration;   // how much time for Numball to get absorbed
 
+    // -------------------
+
+    // state of vacuum gun
+    enum State { None, Vacuum, Aim }
+    State state = State.None;
+
     // control variables
-    bool on = false;
     Vector3 raycastDirection;
+
+    // gun shaking
+    public float frequency = 10f;
+    public float amplitude = 25f;
 
     void Update()
     {
-        if (!on) return;
+        switch(state)
+        {
+            case State.None:
 
-        // while gun is on, raycast in a randomized cone and detect Numballs
-        RaycastHit hit;
-        raycastDirection = playerCamera.forward + Random.onUnitSphere * vacuumSpread;
-        Physics.Raycast(playerCamera.position, raycastDirection, out hit, vacuumDistance, numballLayer);
+                // gun follows hand
+                transform.position = Vector3.Lerp(transform.position, handTransform.position, Time.deltaTime * handAdjustSpeed);
+                transform.rotation = Quaternion.Lerp(transform.rotation, handTransform.rotation, Time.deltaTime * handAdjustSpeed);
+                break;
 
-        // uncomment this to check how the cone looks occurs
-        Debug.DrawRay(playerCamera.position, (playerCamera.forward + Random.onUnitSphere * vacuumSpread) * vacuumDistance, Color.red, 0.1f);
 
-        // checklist
-        if (hit.collider == null) return;       // check if we have hit Numball
-        if (IsObstructed(hit.point)) return;    // check if numball is obstructed 
-        
-        Numball numball = hit.transform.GetComponent<Numball>();
-        if (!numball.Grabbable) return;         // check if Numball itself is grabbable
+            case State.Vacuum:
 
-        // absorb numball into our inventory
-        numball.Absorb(vacuumEnd, absorbAnimationDuration);
-        inventory.Gain(numball);
+                // aim visually
+                transform.position = Vector3.Lerp(transform.position, vacuumTransform.position, Time.deltaTime * aimAdjustSpeed);
+                transform.rotation = Quaternion.Lerp(transform.rotation, vacuumTransform.rotation, Time.deltaTime * aimAdjustSpeed);
+
+                // raycast in a randomized cone and detect Numballs
+                RaycastHit hit;
+                raycastDirection = playerCamera.forward + Random.onUnitSphere * vacuumSpread;
+                Physics.Raycast(playerCamera.position, raycastDirection, out hit, vacuumDistance, numballLayer);
+
+                // uncomment this to check how the cone looks occurs
+                // Debug.DrawRay(playerCamera.position, (playerCamera.forward + Random.onUnitSphere * vacuumSpread) * vacuumDistance, Color.red, 0.1f);
+
+                // checklist
+                if (hit.collider == null) return;       // check if we have hit Numball
+                if (IsObstructed(hit.point)) return;    // check if numball is obstructed 
+
+                Numball numball = hit.transform.GetComponent<Numball>();
+                if (!numball.Grabbable) return;         // check if Numball itself is grabbable
+
+                // now absorb numball into our inventory
+                numball.Absorb(vacuumEnd, absorbAnimationDuration);
+                inventory.Gain(numball);
+                break;
+
+
+            case State.Aim:
+
+                // aim visually
+                transform.position = Vector3.Lerp(transform.position, aimTransform.position, Time.deltaTime * aimAdjustSpeed);
+                transform.rotation = Quaternion.Lerp(transform.rotation, aimTransform.rotation, Time.deltaTime * aimAdjustSpeed);
+                break;
+        }
+    }
+
+    public void Aim()
+    {
+        if (state == State.None)
+            state = State.Aim;
+    }
+
+    public void StopAim()
+    {
+        if (state == State.Aim)
+            state = State.None;
     }
 
     // turn vacuum gun on
-    public void On()
+    public void StartVacuum()
     {
-        on = true;
+        state = State.Vacuum;
+
+        // visuals
         dustParticles.Play();
+        animator.SetBool("Shake", true);
     }
 
     // turn vacuum gun off
-    public void Off()
+    public void StopVacuum()
     {
-        on = false;
+        state = State.None;
+
+        // visuals
         dustParticles.Stop();
+        animator.SetBool("Shake", false);
     }
 
-    // shoot Numball
-    public void Shoot()
+    public void ShootNumball()
     {
+        // shoot Numball
         int lastNumber = inventory.PopLastNumber();
 
         // check if inventory is empty
@@ -80,8 +139,35 @@ public class PlayerVacuum : MonoBehaviour
             return;
         }
 
+        // now shoot the numball
         Numball numball = numballManager.SpawnNumball(lastNumber, vacuumEnd.position, playerCamera.forward, ejectForce);
         numball.Push(Vector3.up, verticalForce);
+    }
+
+    // shoot Numball
+    public void Fire()
+    {
+        switch (state)
+        {
+            case State.None:
+                StartVacuum();
+                break;
+
+            case State.Aim:
+                ShootNumball();
+                break;
+        }
+    }
+
+    public void StopFire()
+    {
+        switch (state)
+        {
+            case State.Vacuum:
+
+                StopVacuum();
+                break;
+        }
     }
 
     // check if a point is obstructed from view or not
@@ -97,6 +183,6 @@ public class PlayerVacuum : MonoBehaviour
     }
 
     // subscribe to firing inputs
-    void OnEnable() { input.PrimaryPressed += On; input.PrimaryReleased += Off; input.SecondaryPressed += Shoot; }
-    void OnDisable() { input.PrimaryPressed -= On; input.PrimaryReleased -= Off; input.SecondaryPressed -= Shoot; }
+    void OnEnable() { input.PrimaryPressed += Fire; input.PrimaryReleased += StopFire; input.SecondaryPressed += Aim; input.SecondaryReleased += StopAim; }
+    void OnDisable() { input.PrimaryPressed -= Fire; input.PrimaryReleased -= StopFire; input.SecondaryPressed -= Aim; input.SecondaryReleased -= StopAim; }
 }
