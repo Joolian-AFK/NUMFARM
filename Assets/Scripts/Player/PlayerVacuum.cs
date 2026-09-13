@@ -3,36 +3,38 @@ using UnityEngine;
 public class PlayerVacuum : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
-    public NumballManager numballManager;   // to shoot numballs
-    public PlayerInput input;               // to detect input
-    public Transform playerCamera;          // for raycast purposes
-    public Transform vacuumEnd;             // to visually absorb the Numball
-    public PlayerInventory inventory;       // to store Numballs vacuumed
+    public NumballManager numballManager;       // to shoot numballs
+    public PlayerInput input;                   // to detect input
+    public Transform playerCamera;              // for raycast purposes
+    public PlayerInventory inventory;           // to store Numballs vacuumed
+    public Transform vacuumEnd;                 // to visually absorb the Numball
 
     [Header("")]
-    public Transform handTransform;         // follow hand when not used
-    public Transform vacuumTransform;       // follow this transform when vacuuming
-    public Transform aimTransform;          // follow this transform when aiming
+    public Transform handTransform;             // follow hand when not used
+    public Transform vacuumTransform;           // follow this transform when vacuuming
+    public Transform aimTransform;              // follow this transform when aiming
 
     [Header("")]
-    public Animator animator;               // to display vacuum gun animations
-    public ParticleSystem dustParticles;    // to play animation while vacuuming
+    public Animator animator;                   // to display vacuum gun animations
+    public ParticleSystem vacuumParticles;      // to play animation while vacuuming
+    public ParticleSystem shotParticles;        // to play shot animation
 
     [Header("")]
-    public LayerMask numballLayer;          // to check if we hit a Numball;
-    public LayerMask obstructionLayer;      // to check if numball is obstructed by terrain or walls
+    public LayerMask numballLayer;              // to check if we hit a Numball;
+    public LayerMask obstructionLayer;          // to check if numball is obstructed by terrain or walls
 
     [Header("ATTRIBUTES")]
-    public float vacuumDistance = 5f;       // distance of vacuum raycast
-    public float vacuumSpread = 0.1f;       // vacuum will cover this spread
-    public float ejectForce = 10f;          // how fast the ball is shot out
-    public float verticalForce = 2.5f;      // add a slight vertical arc to the ball's movement
-    public float handAdjustSpeed = 100f;           // how fast the vacuum follows the hand when not used
-    public float aimAdjustSpeed = 50f;           // how fast the vacuum adjusts into aiming position
-    
+    public float vacuumDistance = 5f;           // distance of vacuum raycast
+    public float vacuumSpread = 0.1f;           // vacuum will cover this spread
+    public float ejectForce = 10f;              // how fast the ball is shot out
+    public float verticalForce = 2.5f;          // add a slight vertical arc to the ball's movement
 
     [Header("ANIMATION")]
-    public float absorbAnimationDuration;   // how much time for Numball to get absorbed
+    public float handAdjustSpeed = 25f;         // how fast the vacuum follows the hand when not used
+    public float vacuumAdjustSpeed = 15f;       // how fast the vacuum adjusts to vacuum position
+    public float aimAdjustSpeed = 25f;          // how fast the vacuum adjusts into aiming position
+    public float absorbAnimationDuration;       // how much time for Numball to get absorbed
+    public int numShotParticles = 5;            // number of particles emitted for each shot
 
     // -------------------
 
@@ -42,10 +44,6 @@ public class PlayerVacuum : MonoBehaviour
 
     // control variables
     Vector3 raycastDirection;
-
-    // gun shaking
-    public float frequency = 10f;
-    public float amplitude = 25f;
 
     void Update()
     {
@@ -62,8 +60,8 @@ public class PlayerVacuum : MonoBehaviour
             case State.Vacuum:
 
                 // aim visually
-                transform.position = Vector3.Lerp(transform.position, vacuumTransform.position, Time.deltaTime * aimAdjustSpeed);
-                transform.rotation = Quaternion.Lerp(transform.rotation, vacuumTransform.rotation, Time.deltaTime * aimAdjustSpeed);
+                transform.position = Vector3.Lerp(transform.position, vacuumTransform.position, Time.deltaTime * vacuumAdjustSpeed);
+                transform.rotation = Quaternion.Lerp(transform.rotation, vacuumTransform.rotation, Time.deltaTime * vacuumAdjustSpeed);
 
                 // raycast in a randomized cone and detect Numballs
                 RaycastHit hit;
@@ -113,7 +111,7 @@ public class PlayerVacuum : MonoBehaviour
         state = State.Vacuum;
 
         // visuals
-        dustParticles.Play();
+        vacuumParticles.Play();
         animator.SetBool("Shake", true);
     }
 
@@ -123,7 +121,7 @@ public class PlayerVacuum : MonoBehaviour
         state = State.None;
 
         // visuals
-        dustParticles.Stop();
+        vacuumParticles.Stop();
         animator.SetBool("Shake", false);
     }
 
@@ -142,6 +140,10 @@ public class PlayerVacuum : MonoBehaviour
         // now shoot the numball
         Numball numball = numballManager.SpawnNumball(lastNumber, vacuumEnd.position, playerCamera.forward, ejectForce);
         numball.Push(Vector3.up, verticalForce);
+
+        // recoil and particles
+        animator.SetTrigger("Recoil");
+        shotParticles.Emit(numShotParticles);
     }
 
     // shoot Numball

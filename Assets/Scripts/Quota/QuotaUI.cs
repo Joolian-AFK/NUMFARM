@@ -14,6 +14,6 @@ public class QuotaUI : MonoBehaviour
     // update text based on quota updates
     void OnQuotaUpdate(int filledQuota, int targetQuota)
     {
-        quotaMesh.text = $"Quota\n{filledQuota} / {targetQuota}";
+        quotaMesh.text = $"QUOTA\n{filledQuota} / {targetQuota}";
     }
 }

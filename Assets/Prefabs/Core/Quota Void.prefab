@@ -139,7 +139,7 @@ MonoBehaviour:
   quota: {fileID: 0}
   scaleUpTime: 0.125
   scaleDownTime: 1
-  numberToScaleIncrease: 0.01
+  numberToScaleIncrease: 0.02
 --- !u!135 &784924581966973671
 SphereCollider:
   m_ObjectHideFlags: 0
