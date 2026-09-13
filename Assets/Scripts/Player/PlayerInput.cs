@@ -7,6 +7,7 @@ public class PlayerInput : MonoBehaviour
     // basic movement
     public Vector3 MoveInput { get; private set; }
     public Vector2 LookInput { get; private set; }
+    public float ScrollInput { get; private set; }
 
     // additional movement
     public bool JumpInput { get; private set; }
@@ -15,6 +16,8 @@ public class PlayerInput : MonoBehaviour
     // actions
     public event Action FlashlightFired;
     public event Action InteractFired;
+    public event Action InventoryFired;
+    public event Action<float> Scrolled;
 
     public event Action PrimaryPressed;
     public event Action PrimaryReleased;
@@ -47,6 +50,21 @@ public class PlayerInput : MonoBehaviour
         FlashlightFired?.Invoke();
     }
 
+    public void OnInteract(InputAction.CallbackContext context)
+    {
+        InteractFired?.Invoke();
+    }
+
+    public void OnInventory(InputAction.CallbackContext context)
+    {
+        InventoryFired?.Invoke();
+    }
+
+    public void OnScroll(InputAction.CallbackContext context)
+    {
+        Scrolled?.Invoke(context.ReadValue<Vector2>().y);
+    }
+
     public void OnPrimaryFire(InputAction.CallbackContext context)
     {
         // press to use vacuum, release to stop
@@ -65,10 +83,5 @@ public class PlayerInput : MonoBehaviour
 
         else if (context.canceled)
             SecondaryReleased?.Invoke();
-    }
-
-    public void OnInteract(InputAction.CallbackContext context)
-    {
-        InteractFired?.Invoke();
     }
 }
