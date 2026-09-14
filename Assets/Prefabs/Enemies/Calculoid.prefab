@@ -66,7 +66,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a493450c38152144fadb51f3ed751b9f, type: 2}
+  - {fileID: 2100000, guid: 94a1e83f248159440891755005610b7e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1501,12 +1501,12 @@ GameObject:
   - component: {fileID: 4078955377194915339}
   - component: {fileID: 323902544516814471}
   m_Layer: 0
-  m_Name: Neck
+  m_Name: Wire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &7143269313760090452
 Transform:
   m_ObjectHideFlags: 0
@@ -1516,7 +1516,7 @@ Transform:
   m_GameObject: {fileID: 510110225510857036}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.13052616, w: 0.9914449}
-  m_LocalPosition: {x: -0.375, y: 0.75, z: -0.37499997}
+  m_LocalPosition: {x: -0.375, y: 0.75, z: 0}
   m_LocalScale: {x: 0.0625, y: 1.75, z: 0.125}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3224,12 +3224,12 @@ GameObject:
   - component: {fileID: 6717779171783687160}
   - component: {fileID: 4998369602077951100}
   m_Layer: 0
-  m_Name: Neck
+  m_Name: Wire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8793357845076872930
 Transform:
   m_ObjectHideFlags: 0
@@ -3239,7 +3239,7 @@ Transform:
   m_GameObject: {fileID: 1032518703915818370}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: -0.13052624, w: 0.9914449}
-  m_LocalPosition: {x: 0.375, y: 0.75, z: -0.37499997}
+  m_LocalPosition: {x: 0.375, y: 0.75, z: 0}
   m_LocalScale: {x: 0.0625, y: 1.75, z: 0.125}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3418,7 +3418,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1181337422429210754}
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 0, z: 0.325}
+  m_LocalPosition: {x: 0, y: 0, z: 0.45}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3427,7 +3427,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 20, y: 5}
+  m_SizeDelta: {x: 1.25, y: 0.375}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &7416507589315657436
 MeshRenderer:
@@ -3498,9 +3498,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '404
-
-'
+  m_text: ERROR
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3527,11 +3525,11 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 2
+  m_fontSize: 2.9
   m_fontSizeBase: 2
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 0.25
   m_fontSizeMax: 72
   m_fontStyle: 33
   m_HorizontalAlignment: 2
@@ -7318,18 +7316,18 @@ MonoBehaviour:
   m_Positions:
   - {x: -0.09375, y: -0.25, z: -0.0625}
   - {x: 0.09375, y: -0.25, z: -0.0625}
-  - {x: 0, y: 0.25, z: -0.0625}
+  - {x: 0, y: 0, z: -0.0625}
   - {x: 0.09375, y: -0.25, z: -0.0625}
   - {x: 0.09375, y: -0.25, z: 0.0625}
-  - {x: 0, y: 0.25, z: -0.0625}
-  - {x: 0, y: 0.25, z: 0.0625}
+  - {x: 0, y: 0, z: -0.0625}
+  - {x: 0, y: 0, z: 0.0625}
   - {x: 0.09375, y: -0.25, z: 0.0625}
   - {x: -0.09375, y: -0.25, z: 0.0625}
-  - {x: 0, y: 0.25, z: 0.0625}
+  - {x: 0, y: 0, z: 0.0625}
   - {x: -0.09375, y: -0.25, z: 0.0625}
   - {x: -0.09375, y: -0.25, z: -0.0625}
-  - {x: 0, y: 0.25, z: 0.0625}
-  - {x: 0, y: 0.25, z: -0.0625}
+  - {x: 0, y: 0, z: 0.0625}
+  - {x: 0, y: 0, z: -0.0625}
   - {x: -0.09375, y: -0.25, z: -0.0625}
   - {x: 0.09375, y: -0.25, z: -0.0625}
   - {x: -0.09375, y: -0.25, z: 0.0625}
@@ -7337,18 +7335,18 @@ MonoBehaviour:
   m_Textures0:
   - {x: -0.09375, y: -0.25}
   - {x: 0.09375, y: -0.25}
-  - {x: 0, y: 0.25}
-  - {x: -0.0625, y: -0.2629951}
-  - {x: 0.0625, y: -0.2629951}
-  - {x: -0.0625, y: 0.24571805}
-  - {x: 0.0625, y: 0.24571805}
+  - {x: 0, y: 0}
+  - {x: -0.0625, y: -0.2670001}
+  - {x: 0.0625, y: -0.2670001}
+  - {x: -0.0625, y: 0}
+  - {x: 0.0625, y: 0}
   - {x: -0.09375, y: -0.25}
   - {x: 0.09375, y: -0.25}
-  - {x: 0, y: 0.25}
-  - {x: -0.0625, y: -0.2629951}
-  - {x: 0.0625, y: -0.2629951}
-  - {x: -0.0625, y: 0.24571805}
-  - {x: 0.0625, y: 0.24571805}
+  - {x: 0, y: 0}
+  - {x: -0.0625, y: -0.2670001}
+  - {x: 0.0625, y: -0.2670001}
+  - {x: -0.0625, y: 0}
+  - {x: 0.0625, y: 0}
   - {x: 0.09375, y: -0.0625}
   - {x: -0.09375, y: -0.0625}
   - {x: 0.09375, y: 0.0625}
@@ -7383,7 +7381,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 3534
+  m_VersionIndex: 3884
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -7403,9 +7401,9 @@ MonoBehaviour:
   m_Shape:
     rid: 6427804513587691662
   m_ShapeRotation: {x: 0, y: 0, z: 0, w: -0.9999999}
-  m_UnmodifiedMeshVersion: 3534
-  m_Size: {x: 0.1875, y: 0.5, z: 0.125}
-  m_LocalCenter: {x: 0, y: 0, z: 0}
+  m_UnmodifiedMeshVersion: 3884
+  m_Size: {x: 0.1875, y: 0.25, z: 0.125}
+  m_LocalCenter: {x: 0, y: -0.125, z: 0}
   references:
     version: 2
     RefIds:
@@ -14027,18 +14025,18 @@ MonoBehaviour:
   m_Positions:
   - {x: -0.09375, y: -0.25, z: -0.0625}
   - {x: 0.09375, y: -0.25, z: -0.0625}
-  - {x: 0, y: 0.25, z: -0.0625}
+  - {x: 0, y: 0, z: -0.0625}
   - {x: 0.09375, y: -0.25, z: -0.0625}
   - {x: 0.09375, y: -0.25, z: 0.0625}
-  - {x: 0, y: 0.25, z: -0.0625}
-  - {x: 0, y: 0.25, z: 0.0625}
+  - {x: 0, y: 0, z: -0.0625}
+  - {x: 0, y: 0, z: 0.0625}
   - {x: 0.09375, y: -0.25, z: 0.0625}
   - {x: -0.09375, y: -0.25, z: 0.0625}
-  - {x: 0, y: 0.25, z: 0.0625}
+  - {x: 0, y: 0, z: 0.0625}
   - {x: -0.09375, y: -0.25, z: 0.0625}
   - {x: -0.09375, y: -0.25, z: -0.0625}
-  - {x: 0, y: 0.25, z: 0.0625}
-  - {x: 0, y: 0.25, z: -0.0625}
+  - {x: 0, y: 0, z: 0.0625}
+  - {x: 0, y: 0, z: -0.0625}
   - {x: -0.09375, y: -0.25, z: -0.0625}
   - {x: 0.09375, y: -0.25, z: -0.0625}
   - {x: -0.09375, y: -0.25, z: 0.0625}
@@ -14046,18 +14044,18 @@ MonoBehaviour:
   m_Textures0:
   - {x: -0.09375, y: -0.25}
   - {x: 0.09375, y: -0.25}
-  - {x: 0, y: 0.25}
-  - {x: -0.0625, y: -0.2629951}
-  - {x: 0.0625, y: -0.2629951}
-  - {x: -0.0625, y: 0.24571805}
-  - {x: 0.0625, y: 0.24571805}
+  - {x: 0, y: 0}
+  - {x: -0.0625, y: -0.2670001}
+  - {x: 0.0625, y: -0.2670001}
+  - {x: -0.0625, y: 0}
+  - {x: 0.0625, y: 0}
   - {x: -0.09375, y: -0.25}
   - {x: 0.09375, y: -0.25}
-  - {x: 0, y: 0.25}
-  - {x: -0.0625, y: -0.2629951}
-  - {x: 0.0625, y: -0.2629951}
-  - {x: -0.0625, y: 0.24571805}
-  - {x: 0.0625, y: 0.24571805}
+  - {x: 0, y: 0}
+  - {x: -0.0625, y: -0.2670001}
+  - {x: 0.0625, y: -0.2670001}
+  - {x: -0.0625, y: 0}
+  - {x: 0.0625, y: 0}
   - {x: 0.09375, y: -0.0625}
   - {x: -0.09375, y: -0.0625}
   - {x: 0.09375, y: 0.0625}
@@ -14092,7 +14090,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 3978
+  m_VersionIndex: 4251
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -14112,9 +14110,9 @@ MonoBehaviour:
   m_Shape:
     rid: 6427804513587691662
   m_ShapeRotation: {x: 0, y: 0, z: 0, w: -0.9999999}
-  m_UnmodifiedMeshVersion: 3978
-  m_Size: {x: 0.1875, y: 0.5, z: 0.125}
-  m_LocalCenter: {x: 0, y: 0, z: 0}
+  m_UnmodifiedMeshVersion: 4251
+  m_Size: {x: 0.1875, y: 0.25, z: 0.125}
+  m_LocalCenter: {x: 0, y: -0.125, z: 0}
   references:
     version: 2
     RefIds:
@@ -14323,18 +14321,18 @@ MonoBehaviour:
   m_Positions:
   - {x: -0.09375, y: -0.375, z: -0.0625}
   - {x: 0.09375, y: -0.375, z: -0.0625}
-  - {x: 0, y: 0.375, z: -0.0625}
+  - {x: 0, y: 0.125, z: -0.0625}
   - {x: 0.09375, y: -0.375, z: -0.0625}
   - {x: 0.09375, y: -0.375, z: 0.0625}
-  - {x: 0, y: 0.375, z: -0.0625}
-  - {x: 0, y: 0.375, z: 0.0625}
+  - {x: 0, y: 0.125, z: -0.0625}
+  - {x: 0, y: 0.125, z: 0.0625}
   - {x: 0.09375, y: -0.375, z: 0.0625}
   - {x: -0.09375, y: -0.375, z: 0.0625}
-  - {x: 0, y: 0.375, z: 0.0625}
+  - {x: 0, y: 0.125, z: 0.0625}
   - {x: -0.09375, y: -0.375, z: 0.0625}
   - {x: -0.09375, y: -0.375, z: -0.0625}
-  - {x: 0, y: 0.375, z: 0.0625}
-  - {x: 0, y: 0.375, z: -0.0625}
+  - {x: 0, y: 0.125, z: 0.0625}
+  - {x: 0, y: 0.125, z: -0.0625}
   - {x: -0.09375, y: -0.375, z: -0.0625}
   - {x: 0.09375, y: -0.375, z: -0.0625}
   - {x: -0.09375, y: -0.375, z: 0.0625}
@@ -14342,18 +14340,18 @@ MonoBehaviour:
   m_Textures0:
   - {x: -0.09375, y: -0.375}
   - {x: 0.09375, y: -0.375}
-  - {x: 0, y: 0.375}
-  - {x: -0.0625, y: -0.38373247}
-  - {x: 0.0625, y: -0.38373247}
-  - {x: -0.0625, y: 0.37210423}
-  - {x: 0.0625, y: 0.37210423}
+  - {x: 0, y: 0.125}
+  - {x: -0.0625, y: -0.38585413}
+  - {x: 0.0625, y: -0.38585413}
+  - {x: -0.0625, y: 0.12285902}
+  - {x: 0.0625, y: 0.12285902}
   - {x: -0.09375, y: -0.375}
   - {x: 0.09375, y: -0.375}
-  - {x: 0, y: 0.375}
-  - {x: -0.0625, y: -0.38373247}
-  - {x: 0.0625, y: -0.38373247}
-  - {x: -0.0625, y: 0.37210423}
-  - {x: 0.0625, y: 0.37210423}
+  - {x: 0, y: 0.125}
+  - {x: -0.0625, y: -0.38585413}
+  - {x: 0.0625, y: -0.38585413}
+  - {x: -0.0625, y: 0.12285902}
+  - {x: 0.0625, y: 0.12285902}
   - {x: 0.09375, y: -0.0625}
   - {x: -0.09375, y: -0.0625}
   - {x: 0.09375, y: 0.0625}
@@ -14388,7 +14386,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 2635
+  m_VersionIndex: 2852
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -14408,9 +14406,9 @@ MonoBehaviour:
   m_Shape:
     rid: 6427804513587691662
   m_ShapeRotation: {x: 0, y: 0, z: 0, w: -0.9999999}
-  m_UnmodifiedMeshVersion: 2635
-  m_Size: {x: 0.1875, y: 0.75, z: 0.125}
-  m_LocalCenter: {x: 0, y: 0, z: 0}
+  m_UnmodifiedMeshVersion: 2852
+  m_Size: {x: 0.1875, y: 0.5, z: 0.125}
+  m_LocalCenter: {x: 0, y: -0.125, z: 0}
   references:
     version: 2
     RefIds:
@@ -14619,18 +14617,18 @@ MonoBehaviour:
   m_Positions:
   - {x: -0.09375, y: -0.375, z: -0.0625}
   - {x: 0.09375, y: -0.375, z: -0.0625}
-  - {x: 0, y: 0.375, z: -0.0625}
+  - {x: 0, y: 0.125, z: -0.0625}
   - {x: 0.09375, y: -0.375, z: -0.0625}
   - {x: 0.09375, y: -0.375, z: 0.0625}
-  - {x: 0, y: 0.375, z: -0.0625}
-  - {x: 0, y: 0.375, z: 0.0625}
+  - {x: 0, y: 0.125, z: -0.0625}
+  - {x: 0, y: 0.125, z: 0.0625}
   - {x: 0.09375, y: -0.375, z: 0.0625}
   - {x: -0.09375, y: -0.375, z: 0.0625}
-  - {x: 0, y: 0.375, z: 0.0625}
+  - {x: 0, y: 0.125, z: 0.0625}
   - {x: -0.09375, y: -0.375, z: 0.0625}
   - {x: -0.09375, y: -0.375, z: -0.0625}
-  - {x: 0, y: 0.375, z: 0.0625}
-  - {x: 0, y: 0.375, z: -0.0625}
+  - {x: 0, y: 0.125, z: 0.0625}
+  - {x: 0, y: 0.125, z: -0.0625}
   - {x: -0.09375, y: -0.375, z: -0.0625}
   - {x: 0.09375, y: -0.375, z: -0.0625}
   - {x: -0.09375, y: -0.375, z: 0.0625}
@@ -14638,18 +14636,18 @@ MonoBehaviour:
   m_Textures0:
   - {x: -0.09375, y: -0.375}
   - {x: 0.09375, y: -0.375}
-  - {x: 0, y: 0.375}
-  - {x: -0.0625, y: -0.38373247}
-  - {x: 0.0625, y: -0.38373247}
-  - {x: -0.0625, y: 0.37210423}
-  - {x: 0.0625, y: 0.37210423}
+  - {x: 0, y: 0.125}
+  - {x: -0.0625, y: -0.38585413}
+  - {x: 0.0625, y: -0.38585413}
+  - {x: -0.0625, y: 0.12285902}
+  - {x: 0.0625, y: 0.12285902}
   - {x: -0.09375, y: -0.375}
   - {x: 0.09375, y: -0.375}
-  - {x: 0, y: 0.375}
-  - {x: -0.0625, y: -0.38373247}
-  - {x: 0.0625, y: -0.38373247}
-  - {x: -0.0625, y: 0.37210423}
-  - {x: 0.0625, y: 0.37210423}
+  - {x: 0, y: 0.125}
+  - {x: -0.0625, y: -0.38585413}
+  - {x: 0.0625, y: -0.38585413}
+  - {x: -0.0625, y: 0.12285902}
+  - {x: 0.0625, y: 0.12285902}
   - {x: 0.09375, y: -0.0625}
   - {x: -0.09375, y: -0.0625}
   - {x: 0.09375, y: 0.0625}
@@ -14684,7 +14682,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 3534
+  m_VersionIndex: 3821
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -14704,9 +14702,9 @@ MonoBehaviour:
   m_Shape:
     rid: 6427804513587691662
   m_ShapeRotation: {x: 0, y: 0, z: 0, w: -0.9999999}
-  m_UnmodifiedMeshVersion: 3534
-  m_Size: {x: 0.1875, y: 0.75, z: 0.125}
-  m_LocalCenter: {x: 0, y: 0, z: 0}
+  m_UnmodifiedMeshVersion: 3821
+  m_Size: {x: 0.1875, y: 0.5, z: 0.125}
+  m_LocalCenter: {x: 0, y: -0.125, z: 0}
   references:
     version: 2
     RefIds:
@@ -15204,7 +15202,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a493450c38152144fadb51f3ed751b9f, type: 2}
+  - {fileID: 2100000, guid: 94a1e83f248159440891755005610b7e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15552,7 +15550,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.875, y: 0, z: 0}
-  m_LocalScale: {x: 0.25, y: 1, z: 0.75}
+  m_LocalScale: {x: 0.25, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6181990475866186142}
@@ -16473,7 +16471,7 @@ Transform:
   m_GameObject: {fileID: 5072196812391293615}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2, z: 0}
+  m_LocalPosition: {x: 0, y: 1.75, z: 0.375}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -18509,7 +18507,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5304545330095378169}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.13052616, y: 0, z: 0, w: 0.9914449}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 4.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -18520,8 +18518,9 @@ Transform:
   - {fileID: 6864299963655504365}
   - {fileID: 5978806195918130995}
   - {fileID: 6336551733238246853}
+  - {fileID: 8219358451447675277}
   m_Father: {fileID: 3232959226522008609}
-  m_LocalEulerAnglesHint: {x: 15, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5306921275070499771
 GameObject:
   m_ObjectHideFlags: 0
@@ -18548,13 +18547,13 @@ Transform:
   m_GameObject: {fileID: 5306921275070499771}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 3, z: 0.5}
+  m_LocalPosition: {x: 0, y: 3, z: 0.125}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7601615141681848692}
   - {fileID: 126717471221046013}
   - {fileID: 2886391754111224585}
+  - {fileID: 2679469567946810889}
   m_Father: {fileID: 8987807432257471022}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5385572340374758132
@@ -19055,7 +19054,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5, y: 0.5, z: 0.625}
+  m_LocalScale: {x: 1.5, y: 0.5, z: 0.875}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 126717471221046013}
@@ -20132,7 +20131,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.375, z: 0}
-  m_LocalScale: {x: 1.5, y: 0.25, z: 0.75}
+  m_LocalScale: {x: 1.5, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6181990475866186142}
@@ -25060,39 +25059,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6917365226795875396}
   m_Mesh: {fileID: 0}
---- !u!1 &7020819095615850475
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7601615141681848692}
-  m_Layer: 0
-  m_Name: Teeth
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7601615141681848692
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7020819095615850475}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2679469567946810889}
-  - {fileID: 8219358451447675277}
-  m_Father: {fileID: 7276587633890816759}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7265878512454425343
 GameObject:
   m_ObjectHideFlags: 0
@@ -27065,7 +27031,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8219358451447675277}
   m_Layer: 0
-  m_Name: Bottom
+  m_Name: Bottom Teeth
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27079,8 +27045,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7404382523001392076}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.25, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 3.25, z: 0.625}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -27088,7 +27054,7 @@ Transform:
   - {fileID: 4142781552128844692}
   - {fileID: 8198843078080257054}
   - {fileID: 3910987390904181903}
-  m_Father: {fileID: 7601615141681848692}
+  m_Father: {fileID: 8987807432257471022}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7483152015491523340
 GameObject:
@@ -27224,7 +27190,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2679469567946810889}
   m_Layer: 0
-  m_Name: Top
+  m_Name: Top Teeth
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27238,8 +27204,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7614951173624377619}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.75, z: 0.125}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: 0.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -27250,7 +27216,7 @@ Transform:
   - {fileID: 4036533601285710268}
   - {fileID: 3042846269774832140}
   - {fileID: 5506404702842868547}
-  m_Father: {fileID: 7601615141681848692}
+  m_Father: {fileID: 7276587633890816759}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7630476105298213253
 GameObject:
@@ -27614,7 +27580,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a493450c38152144fadb51f3ed751b9f, type: 2}
+  - {fileID: 2100000, guid: 94a1e83f248159440891755005610b7e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -29007,7 +28973,7 @@ GameObject:
   - component: {fileID: 3095873197436028536}
   - component: {fileID: 4888772384369085919}
   m_Layer: 0
-  m_Name: Neck
+  m_Name: Wire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29022,8 +28988,8 @@ Transform:
   m_GameObject: {fileID: 8347899924373016261}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.75, z: -0.37499997}
-  m_LocalScale: {x: 0.0625, y: 1.75, z: 0.125}
+  m_LocalPosition: {x: 0, y: 0.625, z: 0}
+  m_LocalScale: {x: 0.5, y: 1.25, z: 0.25}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2886391754111224585}
@@ -29113,7 +29079,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: -0.375, z: 0}
-  m_LocalScale: {x: 1.5, y: 0.25, z: 0.75}
+  m_LocalScale: {x: 1.5, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6181990475866186142}
@@ -29203,7 +29169,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0.875, y: 0, z: 0}
-  m_LocalScale: {x: 0.25, y: 1, z: 0.75}
+  m_LocalScale: {x: 0.25, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6181990475866186142}
