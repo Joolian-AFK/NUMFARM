@@ -128,7 +128,7 @@ public class PlayerVacuum : MonoBehaviour
     public void ShootNumball()
     {
         // shoot Numball
-        int lastNumber = inventory.PopLast();
+        int lastNumber = inventory.PopFirst();
 
         // check if inventory is empty
         if (lastNumber == -1)

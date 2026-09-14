@@ -5,10 +5,10 @@ using UnityEngine.UI;
 public class NumballUI : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
+    public CanvasGroup group;
     public TextMeshProUGUI textMesh;
     public Image ball;
 
-    Color transparent = new(0f, 0f, 0f, 0f);
     int indexInInventory;
     PlayerInventory inventory;
 
@@ -16,22 +16,30 @@ public class NumballUI : MonoBehaviour
     public void Initialize(PlayerInventory newInventory)
     {
         inventory = newInventory;
+
+        group.alpha = 0;
+        group.interactable = false;
     }
 
     // set slot values
     public void Set(int index, int number, Color color)
     {
         indexInInventory = index;
+
         textMesh.text = number.ToString();
         ball.color = color;
+
+        group.interactable = true;
+        group.alpha = 1;
     }
 
     // remove slot visuals
     public void Erase()
     {
+        group.interactable = false;
+        group.alpha = 0;
+
         indexInInventory = -1;
-        textMesh.text = "";
-        ball.color = transparent;
     }
 
     public void Pressed()

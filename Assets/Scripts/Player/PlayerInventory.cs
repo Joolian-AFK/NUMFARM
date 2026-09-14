@@ -17,21 +17,37 @@ public class PlayerInventory : MonoBehaviour
         InventoryUpdated?.Invoke();
     }
 
+    //// remove and get last Numball grabbed
+    //public int PopLast()
+    //{
+    //    // don't do anything if empty
+    //    if (IsEmpty())
+    //        return -1;
+
+    //    // remove numball from list
+    //    int lastIndex = Numballs.Count - 1;
+    //    int lastNumber = Numballs[lastIndex];
+    //    Numballs.RemoveAt(lastIndex);
+    //    InventoryUpdated?.Invoke();
+
+    //    // finally return numball
+    //    return lastNumber;
+    //}
+
     // remove and get last Numball grabbed
-    public int PopLast()
+    public int PopFirst()
     {
         // don't do anything if empty
         if (IsEmpty())
             return -1;
 
         // remove numball from list
-        int lastIndex = Numballs.Count - 1;
-        int lastNumber = Numballs[lastIndex];
-        Numballs.RemoveAt(lastIndex);
+        int firstNumber = Numballs[0];
+        Numballs.RemoveAt(0);
         InventoryUpdated?.Invoke();
 
         // finally return numball
-        return lastNumber;
+        return firstNumber;
     }
 
     public void SetFirst(int index)

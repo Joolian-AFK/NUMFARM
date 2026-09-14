@@ -62,7 +62,13 @@ public class PlayerInput : MonoBehaviour
 
     public void OnScroll(InputAction.CallbackContext context)
     {
-        Scrolled?.Invoke(context.ReadValue<Vector2>().y);
+        if (context.performed)
+        {
+            float scrollAmount = context.ReadValue<Vector2>().y;
+            if (scrollAmount == 0f) return;
+
+            Scrolled?.Invoke(scrollAmount);
+        }
     }
 
     public void OnPrimaryFire(InputAction.CallbackContext context)

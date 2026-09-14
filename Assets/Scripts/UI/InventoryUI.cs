@@ -6,7 +6,7 @@ public class InventoryUI : MonoBehaviour
     public PlayerInput input;
     public PlayerInventory inventory;
 
-    [Header("")]    
+    [Header("")]
     public NumballManager numballManager;   // needed to determine how the numball slot should appear
     public GameObject slotPrefab;
     public Transform slotGrid;
@@ -17,7 +17,7 @@ public class InventoryUI : MonoBehaviour
 
     bool open = false;
     NumballUI[] slots;
-    int firstVisibleIndex = 0;  // track where we are in the inventory
+    int firstVisibleIndex = 0;          // track where we are in the inventory
 
     void Start()
     {
@@ -27,18 +27,29 @@ public class InventoryUI : MonoBehaviour
         for (int i = 0; i < slotsVisible; i++)
         {
             GameObject slot = Instantiate(slotPrefab, slotGrid);
-            slots[i] = slot.GetComponent<NumballUI>();   
+            NumballUI numball = slot.GetComponent<NumballUI>();
+            numball.Initialize(inventory);
+            slots[i] = numball;
         }
 
         // close inventory just in case
         Close();
     }
 
+    int scrollTimes = 0;
+
     void Scroll(float scroll)
     {
         if (open)
         {
-            firstVisibleIndex += (int) scroll;
+            Debug.Log(scrollTimes++);
+
+            // forward / backward scroll view
+            if (scroll > 0f) firstVisibleIndex++;
+            else if (scroll < 0f) firstVisibleIndex--;
+                
+            // display new stuff we are able to see
+            Refresh();
         }
     }
 
@@ -46,21 +57,31 @@ public class InventoryUI : MonoBehaviour
     {
         open = !open;
 
-        if (open)
-            Open();
-
-        else
-            Close();
+        if (open) Open();
+        else Close();
     }
 
     void Open()
     {
+        // unlock cursor
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        // show inventory
         group.interactable = true;
         group.alpha = 1;
+
+        // reset scroll of inventory any time we open it
+        firstVisibleIndex = 0;
     }
 
     void Close()
     {
+        // lock cursor
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        // close inventory
         group.interactable = false;
         group.alpha = 0;
     }
