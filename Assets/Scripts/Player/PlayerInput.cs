@@ -25,6 +25,11 @@ public class PlayerInput : MonoBehaviour
     public event Action SecondaryPressed;
     public event Action SecondaryReleased;
 
+    // killing specific input
+    public bool killLook = false;
+    public bool killPrimaryFire = false;
+    public bool killSecondaryFire = false;
+
     public void OnMove(InputAction.CallbackContext context)
     {
         // WASD / left stick input
@@ -34,6 +39,8 @@ public class PlayerInput : MonoBehaviour
 
     public void OnLook(InputAction.CallbackContext context)
     {
+        if (killLook) return;
+
         // mouse / right stick input
         LookInput = context.ReadValue<Vector2>();
     }
@@ -47,17 +54,26 @@ public class PlayerInput : MonoBehaviour
 
     public void OnFlashlight(InputAction.CallbackContext context)
     {
-        FlashlightFired?.Invoke();
+        if (context.performed)
+        {
+            FlashlightFired?.Invoke();
+        }
     }
 
     public void OnInteract(InputAction.CallbackContext context)
     {
-        InteractFired?.Invoke();
+        if (context.performed)
+        {
+            InteractFired?.Invoke();
+        }
     }
 
     public void OnInventory(InputAction.CallbackContext context)
     {
-        InventoryFired?.Invoke();
+        if (context.performed)
+        {
+            InventoryFired?.Invoke();
+        }
     }
 
     public void OnScroll(InputAction.CallbackContext context)
@@ -73,6 +89,8 @@ public class PlayerInput : MonoBehaviour
 
     public void OnPrimaryFire(InputAction.CallbackContext context)
     {
+        if (killPrimaryFire) return;
+
         // press to use vacuum, release to stop
         if (context.started)
             PrimaryPressed?.Invoke();
@@ -83,6 +101,8 @@ public class PlayerInput : MonoBehaviour
 
     public void OnSecondaryFire(InputAction.CallbackContext context)
     {
+        if (killSecondaryFire) return;
+
         // press to use vacuum, release to stop
         if (context.started)
             SecondaryPressed?.Invoke();

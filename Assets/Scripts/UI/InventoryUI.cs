@@ -1,8 +1,10 @@
+using System.Collections;
 using UnityEngine;
 
 public class InventoryUI : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
+    public RectTransform rectTransform;
     public PlayerInput input;
     public PlayerInventory inventory;
 
@@ -15,9 +17,17 @@ public class InventoryUI : MonoBehaviour
     [Header("ATTRIBUTES")]
     public int slotsVisible = 100;
 
+    [Header("ANIMATION")]
+    public float openingDuration = 0.25f;
+    public float closingDuration = 0.25f;
+
     bool open = false;
+
     NumballUI[] slots;
     int firstVisibleIndex = 0;          // track where we are in the inventory
+
+    Coroutine scaleRoutine;
+    Coroutine alphaRoutine;
 
     void Start()
     {
@@ -36,14 +46,10 @@ public class InventoryUI : MonoBehaviour
         Close();
     }
 
-    int scrollTimes = 0;
-
     void Scroll(float scroll)
     {
         if (open)
         {
-            Debug.Log(scrollTimes++);
-
             // forward / backward scroll view
             if (scroll > 0f) firstVisibleIndex++;
             else if (scroll < 0f) firstVisibleIndex--;
@@ -63,16 +69,22 @@ public class InventoryUI : MonoBehaviour
 
     void Open()
     {
+        // lock movement
+        input.killLook = true;
+        input.killPrimaryFire = true;
+        input.killSecondaryFire = true;
+
         // unlock cursor
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        // show inventory
-        group.interactable = true;
-        group.alpha = 1;
-
         // reset scroll of inventory any time we open it
         firstVisibleIndex = 0;
+
+        // show inventory
+        ScaleTo(Vector3.one, openingDuration);
+        AlphaTo(1f, openingDuration);
+        group.interactable = true;
     }
 
     void Close()
@@ -82,8 +94,14 @@ public class InventoryUI : MonoBehaviour
         Cursor.visible = false;
 
         // close inventory
+        ScaleTo(Vector3.zero, closingDuration);
+        AlphaTo(0f, closingDuration);
         group.interactable = false;
-        group.alpha = 0;
+
+        // unlock movement
+        input.killLook = false;
+        input.killPrimaryFire = false;
+        input.killSecondaryFire = false;
     }
 
     void Refresh()
@@ -101,6 +119,52 @@ public class InventoryUI : MonoBehaviour
             int numball = inventory.Numballs[i];
             slots[i - firstVisibleIndex].Set(i, numball, numballManager.NumberToColor(numball));
         }
+    }
+
+    void ScaleTo(Vector3 targetScale, float duration)
+    {
+        if (scaleRoutine != null) StopCoroutine(scaleRoutine);
+        scaleRoutine = StartCoroutine(ScaleRoutine(targetScale, duration));
+    }
+
+    void AlphaTo(float targetAlpha, float duration)
+    {
+        if (alphaRoutine != null) StopCoroutine(alphaRoutine);
+        alphaRoutine = StartCoroutine(AlphaRoutine(targetAlpha, duration));
+    }
+
+    IEnumerator ScaleRoutine(Vector3 targetScale, float duration)
+    {
+        Vector3 startScale = rectTransform.localScale;
+        float time = 0f;
+
+        while(time < duration)
+        {
+            time += Time.deltaTime;
+            rectTransform.localScale = Vector3.Lerp(startScale, targetScale, time / duration);
+            yield return null;
+        }
+
+        // end routine
+        rectTransform.localScale = targetScale;
+        scaleRoutine = null;
+    }
+
+    IEnumerator AlphaRoutine(float targetAlpha, float duration)
+    {
+        float startAlpha = group.alpha;
+        float time = 0f;
+
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+            group.alpha = Mathf.Lerp(startAlpha, targetAlpha, time / duration);
+            yield return null;
+        }
+
+        // end routine
+        group.alpha = targetAlpha;
+        alphaRoutine = null;
     }
 
     // automatically update UI based on inventory changes
