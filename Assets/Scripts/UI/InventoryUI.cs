@@ -5,26 +5,27 @@ public class InventoryUI : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public RectTransform rectTransform;
-    public PlayerInput input;
-    public PlayerInventory inventory;
+    public PlayerInput input;               // needed to get scroll input
+    public PlayerInventory inventory;       // needed to respond to inventory updates
 
     [Header("")]
     public NumballManager numballManager;   // needed to determine how the numball slot should appear
-    public GameObject slotPrefab;
-    public Transform slotGrid;
-    public CanvasGroup group;
+    public GameObject slotPrefab;           // slot prefab to instantiate in a grid
+    public Transform slotGrid;              // grid container of slots
+    public CanvasGroup group;               // the whole inventory group to control alpha and interaction globally
 
     [Header("ATTRIBUTES")]
-    public int slotsVisible = 100;
+    public int slotsVisible = 100;          // needs tinkering so we display the right amount of slots we are able to see
+    public float alpha = 0.75f;             // control transparency of inventory
 
     [Header("ANIMATION")]
     public float openingDuration = 0.25f;
     public float closingDuration = 0.25f;
 
-    bool open = false;
+    bool open = false;                      // state of inventory
 
-    NumballUI[] slots;
-    int firstVisibleIndex = 0;          // track where we are in the inventory
+    NumballUI[] slots;                  
+    int firstVisibleIndex = 0;              // track where we are in the inventory
 
     Coroutine scaleRoutine;
     Coroutine alphaRoutine;
@@ -42,15 +43,16 @@ public class InventoryUI : MonoBehaviour
             slots[i] = numball;
         }
 
-        // close inventory just in case
+        // close inventory just in case at start
         Close();
     }
 
     void Scroll(float scroll)
     {
+        // enables to scroll through inventory when it is open
         if (open)
         {
-            // forward / backward scroll view
+            // forward / backward scroll
             if (scroll > 0f) firstVisibleIndex++;
             else if (scroll < 0f) firstVisibleIndex--;
                 
@@ -61,6 +63,7 @@ public class InventoryUI : MonoBehaviour
 
     void Toggle()
     {
+        // toggle inventory on & off
         open = !open;
 
         if (open) Open();
@@ -83,7 +86,7 @@ public class InventoryUI : MonoBehaviour
 
         // show inventory
         ScaleTo(Vector3.one, openingDuration);
-        AlphaTo(1f, openingDuration);
+        AlphaTo(alpha, openingDuration);
         group.interactable = true;
     }
 
@@ -123,21 +126,25 @@ public class InventoryUI : MonoBehaviour
 
     void ScaleTo(Vector3 targetScale, float duration)
     {
+        // start routine while ending previous ones
         if (scaleRoutine != null) StopCoroutine(scaleRoutine);
         scaleRoutine = StartCoroutine(ScaleRoutine(targetScale, duration));
     }
 
     void AlphaTo(float targetAlpha, float duration)
     {
+        // start routine while ending previous ones
         if (alphaRoutine != null) StopCoroutine(alphaRoutine);
         alphaRoutine = StartCoroutine(AlphaRoutine(targetAlpha, duration));
     }
 
     IEnumerator ScaleRoutine(Vector3 targetScale, float duration)
     {
+        // prepare lerp process
         Vector3 startScale = rectTransform.localScale;
         float time = 0f;
 
+        // lerp overtime
         while(time < duration)
         {
             time += Time.deltaTime;
@@ -152,9 +159,11 @@ public class InventoryUI : MonoBehaviour
 
     IEnumerator AlphaRoutine(float targetAlpha, float duration)
     {
+        // prepare lerp process
         float startAlpha = group.alpha;
         float time = 0f;
 
+        // lerp overtime
         while (time < duration)
         {
             time += Time.deltaTime;

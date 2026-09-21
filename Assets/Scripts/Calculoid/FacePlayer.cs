@@ -4,24 +4,23 @@ public class FacePlayer : MonoBehaviour
 {
     [Header("ATTRIBUTES")]
     public float rotationSpeed = 2.5f;
+    public Transform target;
 
     [Header("ALLOWED ROTATIONS")]
     public bool x = true;
     public bool y = true;
     public bool z = true;
 
-    // always stare at the camera
-    Transform playerCamera;
-
     void Start()
     {
-        playerCamera = Camera.main.transform;
+        if (target == null)
+            target = Camera.main.transform;
     }
 
     void Update()
     {
         // get direction to camera
-        Vector3 direction = playerCamera.position - transform.position;
+        Vector3 direction = target.position - transform.position;
 
         // get rotation to apply
         Quaternion targetRotation = Quaternion.LookRotation(direction);
