@@ -6,10 +6,11 @@ public class CalculoidAnimator : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public Animator animator;
+    public Animator vacuumAnimator;         // to animate the vacuum gun of the Calculoid
     public NavMeshAgent agent;
 
     [Header("ATTRIBUTES")]
-    public float animationDelay = 0.1f;     // to avoid feeding animator every frame
+    public float animationDelay = 0.1f;     // feeding animator only some times
 
     void Start()
     {
