@@ -52,6 +52,13 @@ public class PlayerInput : MonoBehaviour
         else if (context.canceled) JumpInput = false;
     }
 
+    public void OnRun(InputAction.CallbackContext context)
+    {
+        // request run
+        if (context.started) RunInput = true;
+        else if (context.canceled) RunInput = false;
+    }
+
     public void OnFlashlight(InputAction.CallbackContext context)
     {
         if (context.performed)

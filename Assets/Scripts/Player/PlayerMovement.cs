@@ -7,12 +7,14 @@ public class PlayerMovement : MonoBehaviour
     public Rigidbody body;                  // to move the player
     public Transform viewpoint;             // camera follows this viewpoint
     public Transform feet;                  // to cast ray and check for ground below
+    public PlayerStamina stamina;           // to determine when we can run
+    public PlayerVacuum vacuum;
     [Header("")]
     public PlayerAnimator animator;         // to animate player
     [Header("")]
     public LayerMask groundLayer;           // layer to check to enable jump
 
-    [Header("MOVEMENT")]
+    [Header("MOVING")]
     public float speed = 10f;               // max speed of player
     public float acceleration = 25f;        // how quickly we reach max speed
 
@@ -20,12 +22,18 @@ public class PlayerMovement : MonoBehaviour
     public float jumpHeight = 5f;           // height of jump
     float groundDistanceToJump = 0.25f;     // how far we can be from ground to be able to jump
 
+    [Header("RUNNING")]
+    public float runSpeed = 20f;            // max speed when running
+
     [Header("SENSITIVITY")]
     public float lookSensitivity = 50f;     // how much camera rotates
 
     // tracking rotation of player
     float yaw = 0f;
     float pitch = 0f;
+
+    // state of player
+    public bool Running { get; private set; } = false;
 
     void Start()
     {
@@ -43,6 +51,7 @@ public class PlayerMovement : MonoBehaviour
     {
         Move();
         Jump();
+        Run();
     }
 
     void Look()
@@ -66,11 +75,27 @@ public class PlayerMovement : MonoBehaviour
         moveDirection.Normalize();
 
         // calculate velocity to reach (without interfering with gravity)
-        Vector3 targetVelocity = new(
-            moveDirection.x * speed,
-            body.linearVelocity.y,
-            moveDirection.z * speed
-        );
+        Vector3 targetVelocity;
+
+        // running (forward / backward speed increases)
+        if (Running)
+        {
+            targetVelocity = new(
+                moveDirection.x * runSpeed,
+                body.linearVelocity.y,
+                moveDirection.z * runSpeed
+            );
+        }
+
+        // walking
+        else
+        {
+            targetVelocity = new(
+                moveDirection.x * speed,
+                body.linearVelocity.y,
+                moveDirection.z * speed
+            );
+        }
 
         // reach velocity overtime
         body.linearVelocity = Vector3.MoveTowards(body.linearVelocity, targetVelocity, Time.fixedDeltaTime * acceleration);
@@ -93,5 +118,20 @@ public class PlayerMovement : MonoBehaviour
     bool IsGrounded()
     {
         return Physics.Raycast(feet.position, Vector3.down, groundDistanceToJump, groundLayer);
+    }
+
+    void Run()
+    {
+        // detect run input and start running when possible
+        if (input.RunInput && stamina.CanRun() && !vacuum.InUse())
+        {
+            Running = true;
+        }
+
+        // automatically stop running when stamina runs out or we aim vacuum
+        else
+        {
+            Running = false;
+        }
     }
 }

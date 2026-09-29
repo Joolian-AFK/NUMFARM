@@ -187,4 +187,10 @@ public class PlayerVacuum : MonoBehaviour
     // subscribe to firing inputs
     void OnEnable() { input.PrimaryPressed += Fire; input.PrimaryReleased += StopFire; input.SecondaryPressed += Aim; input.SecondaryReleased += StopAim; }
     void OnDisable() { input.PrimaryPressed -= Fire; input.PrimaryReleased -= StopFire; input.SecondaryPressed -= Aim; input.SecondaryReleased -= StopAim; }
+
+    // return when vacuum is being used
+    public bool InUse()
+    {
+        return state != State.None;
+    }
 }

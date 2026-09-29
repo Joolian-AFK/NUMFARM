@@ -37,6 +37,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "Run",
+                    "type": "Button",
+                    "id": "0869ec26-8232-4fca-b5e9-2b8aee5199a8",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "Interact",
                     "type": "Button",
                     "id": "54cabce4-56dc-4e0d-97a4-61345dbd7b8f",
@@ -381,6 +391,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "Scroll",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "47ca9de5-b165-49d3-a323-ef1afdd51fca",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Run",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "919d6c6d-4668-48a4-be4c-44f01d6d8f78",
+                    "path": "<Gamepad>/leftShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Run",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
