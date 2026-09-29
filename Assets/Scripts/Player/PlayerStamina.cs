@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class PlayerStamina : MonoBehaviour
@@ -14,6 +15,9 @@ public class PlayerStamina : MonoBehaviour
 
     public float Stamina { get; private set; }
     public bool Fatigued { get; private set; } = false;    // when player is recovering from fatigue
+
+    public event Action StaminaDepleted;        // called when stamina is depleted
+    public event Action FatigueHealed;          // called when fatigue ends
 
     void Start()
     {
@@ -53,6 +57,7 @@ public class PlayerStamina : MonoBehaviour
         if (Fatigued && Stamina > fatigueThreshold)
         {
             Fatigued = false;
+            FatigueHealed?.Invoke();
         }
     }
 
@@ -66,6 +71,7 @@ public class PlayerStamina : MonoBehaviour
         {
             Stamina = 0f;
             Fatigued = true;
+            StaminaDepleted?.Invoke();
         }
     }
 
