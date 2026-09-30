@@ -1,16 +1,21 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class HealthUI : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [Header("DEPENDENCIES")]
+    public PlayerHealth health;
+    public Image healthbar;
+    public TextMeshProUGUI healthNumber;
+
+    void UpdateHealth(int health, int maxHealth)
     {
-        
+        healthbar.fillAmount = (float) health / maxHealth;
+        healthNumber.text = health.ToString();
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    // respond to health changes
+    void OnEnable() { health.HealthChanged += UpdateHealth; }
+    void OnDisable() { health.HealthChanged -= UpdateHealth; }
 }

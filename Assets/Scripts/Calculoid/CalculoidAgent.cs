@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class Calculoid : MonoBehaviour
+public class CalculoidAgent : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public NavMeshAgent agent;
@@ -12,6 +12,7 @@ public class Calculoid : MonoBehaviour
 
     [Header("ATTRIBUTES")]
     public float chaseDelay = 0.125f;           // run chase code every amount of seconds
+    public int touchDamage = 50;                // damage when touching player
 
     // main behaviors
     enum Behavior 

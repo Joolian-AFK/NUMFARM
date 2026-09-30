@@ -31,4 +31,9 @@ public class CalculoidAnimator : MonoBehaviour
             yield return wait;
         }
     }
+
+    public void PlayAttack()
+    {
+        animator.SetTrigger("Attack");
+    }
 }

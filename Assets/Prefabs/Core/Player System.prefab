@@ -1019,7 +1019,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 1090
+  m_VersionIndex: 1096
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -1489,6 +1489,7 @@ GameObject:
   - component: {fileID: 3432987921999141462}
   - component: {fileID: 1283147324280356980}
   - component: {fileID: 8426106094906200105}
+  - component: {fileID: 1380321554409691217}
   - component: {fileID: 2877452818957929286}
   - component: {fileID: 4191112278368680329}
   - component: {fileID: 3985977341903791469}
@@ -1562,6 +1563,20 @@ MonoBehaviour:
   jumpHeight: 5
   runSpeed: 20
   lookSensitivity: 50
+--- !u!114 &1380321554409691217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2222617902104437101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e47fd1c837fab0041be7b19d80cb9a7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHealth: 100
+  healthUpgradeHeals: 0
 --- !u!114 &2877452818957929286
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13493,7 +13508,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 1021
+  m_VersionIndex: 1027
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
