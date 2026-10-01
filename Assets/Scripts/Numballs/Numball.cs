@@ -83,7 +83,7 @@ public class Numball : MonoBehaviour
         Weight = manager.NumberToWeight(newNumber);
     }
 
-    // visual vacuum animation
+    // when Numball needs to get absorbed by something (like vacuum gun or places in the map)
     public void Absorb(Transform destination, float duration)
     {
         Grabbable = false;

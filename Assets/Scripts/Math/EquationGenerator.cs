@@ -1,10 +1,12 @@
 using UnityEngine;
 using System.Data;
+using TMPro;
 
 public class EquationGenerator : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public NumballGenerator numballGenerator;
+    public TextMeshPro equationText;
 
     string[] signs = { "+", "-", "*" };
     int equationLength = 0;
@@ -22,11 +24,16 @@ public class EquationGenerator : MonoBehaviour
         "N $ N $ N $ N $ N"
     };
 
-    void RefreshEquation()
+    void Start()
+    {
+        RefreshEquation();
+    }
+
+    public void RefreshEquation()
     {
         // reset solution
         solution = 0;
-        string equation;
+        string equation = "";
 
         while (solution > GetMaxSolution() || solution < GetMinSolution())
         {
@@ -34,6 +41,9 @@ public class EquationGenerator : MonoBehaviour
             equation = GenerateEquation();
             solution = SolveEquation(equation);
         }
+
+        // display equation
+        equationText.text = equation;
     }
 
     string GenerateEquation()
@@ -89,31 +99,23 @@ public class EquationGenerator : MonoBehaviour
         return (numballGenerator.GetMaxNumber() + 1) * solutionRangeMultiplier;
     }
 
-    void Answer(int answer)
+    public bool IsSolution(int numball)
     {
-        if (answer == solution)
-        {
-            numballGenerator.UpgradeSpeed();
-            IncreaseDifficulty();
-            RefreshEquation();
-        }
+        return numball == solution;
     }
 
-    void IncreaseDifficulty()
+    public int GetSolution()
+    {
+        return solution;
+    }
+
+    public void IncreaseDifficulty()
     {
         equationLength++;
         solutionRangeMultiplier += 1;
 
         // clamp values
         equationLength = Mathf.Clamp(equationLength, 1, equationTemplates.Length - 1);
-    }
-
-    void OnTriggerEnter(Collider other)
-    {
-        Numball numball = other.GetComponent<Numball>();
-        if (numball != null)
-        {
-            Answer(numball.Number);
-        }
+        RefreshEquation();
     }
 }
