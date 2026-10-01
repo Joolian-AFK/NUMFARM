@@ -9,6 +9,7 @@ public class Numball : MonoBehaviour
     public Renderer render;
     public TextMeshPro content;
     public Collider collision;
+    NumballParticlesManager particlesManager;
     NumballManager manager;
 
     // main properties
@@ -173,9 +174,17 @@ public class Numball : MonoBehaviour
         scaleRoutine = null;
     }
 
+    // when Numball damages something
+    public void Shatter()
+    {
+        particlesManager.Spawn(transform.position);
+        Despawn();
+    }
+
     // set manager without relying on public references
-    public void SetManager(NumballManager newManager)
+    public void SetManager(NumballManager newManager, NumballParticlesManager newParticlesManager)
     {
         manager = newManager;
+        particlesManager = newParticlesManager;
     }
 }

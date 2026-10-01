@@ -4899,6 +4899,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80510cfa490b04f4ab26fdfb37e5e4ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CalculoidCollision
+  calculoid: {fileID: 7182845405419367236}
+  stunSpeedThreshold: 5
 --- !u!1 &1482799484342639110
 GameObject:
   m_ObjectHideFlags: 0
@@ -18400,6 +18402,7 @@ GameObject:
   - component: {fileID: 8983172386721786027}
   - component: {fileID: 7182845405419367236}
   - component: {fileID: 7545004067212527867}
+  - component: {fileID: 787072625378845932}
   - component: {fileID: 281343672270671555}
   - component: {fileID: 3380924949818052394}
   - component: {fileID: 5698479646076843511}
@@ -18443,9 +18446,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Calculoid
   agent: {fileID: 3380924949818052394}
   player: {fileID: 0}
-  numballManager: {fileID: 0}
+  animator: {fileID: 7545004067212527867}
+  health: {fileID: 787072625378845932}
   chaseDelay: 0.125
   touchDamage: 50
+  numballToStunMult: 0.025
 --- !u!114 &7545004067212527867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18462,6 +18467,20 @@ MonoBehaviour:
   vacuumAnimator: {fileID: 0}
   agent: {fileID: 3380924949818052394}
   animationDelay: 0.1
+--- !u!114 &787072625378845932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5771896278384332177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9841445f5b5e3d94c92b47fecc2cd946, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CalculoidHealth
+  calculoid: {fileID: 7182845405419367236}
+  maxHealth: 100
 --- !u!114 &281343672270671555
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27384,7 +27403,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CalculoidTrigger
   calculoid: {fileID: 7182845405419367236}
-  animator: {fileID: 7545004067212527867}
 --- !u!1 &8525074789529664764
 GameObject:
   m_ObjectHideFlags: 0

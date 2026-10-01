@@ -4,6 +4,7 @@ public class NumballManager : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public GameObject numballPrefab;
+    public NumballParticlesManager particlesManager;
 
     [Header("ATTRIBUTES")]
     public int maxNumballs = 100;                   // number of maximum allowed balls
@@ -26,7 +27,7 @@ public class NumballManager : MonoBehaviour
         {
             GameObject numballObject = Instantiate(numballPrefab, transform.position, Quaternion.identity, transform);
             Numball numball = numballObject.GetComponent<Numball>();
-            numball.SetManager(this);
+            numball.SetManager(this, particlesManager);
             numballPool[i] = numball;
             numball.Despawn();
         }

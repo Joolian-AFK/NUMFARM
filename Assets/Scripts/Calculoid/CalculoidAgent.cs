@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -8,11 +7,16 @@ public class CalculoidAgent : MonoBehaviour
     [Header("DEPENDENCIES")]
     public NavMeshAgent agent;
     public Transform player;
-    public NumballManager numballManager;       // needed to shoot numballs
+    public CalculoidAnimator animator;
+    public CalculoidHealth health;
 
     [Header("ATTRIBUTES")]
     public float chaseDelay = 0.125f;           // run chase code every amount of seconds
     public int touchDamage = 50;                // damage when touching player
+    public float numballToStunMult = 0.025f;    // multiply numball value by this number to get the stun time
+
+    Coroutine stunRoutine;
+    bool stunned = false;
 
     // main behaviors
     enum Behavior 
@@ -49,15 +53,6 @@ public class CalculoidAgent : MonoBehaviour
     //Behavior behavior = Behavior.Rest;
     //Coroutine behaviorRoutine;                  // the current behavior running
 
-    //// other state variables
-    //int maxHealth = 100;
-    //int health = 0;
-
-    //int maxStamina = 100;
-    //int stamina = 0;
-
-    //List<Numball> numballs = new();             // numballs we have
-
     void Start()
     {
         StartCoroutine(ChaseRoutine());
@@ -70,6 +65,9 @@ public class CalculoidAgent : MonoBehaviour
 
         while(true)
         {
+            // do nothing while stunned
+            while (stunned) yield return null;
+
             // find nearest point on NavMesh to the player
             if (NavMesh.SamplePosition(player.position, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
             {
@@ -78,5 +76,49 @@ public class CalculoidAgent : MonoBehaviour
 
             yield return chaseWait;
         }
+    }
+
+    public void Attack(PlayerHealth player)
+    {
+        player.LoseHealth(touchDamage);
+        animator.PlayAttack();
+    }
+
+    public void HitByNumball(Numball numball)
+    {
+        // lose health
+        int healthLost = numball.Number;
+        health.LoseHealth(healthLost);
+
+        // get stunned briefly
+        float stunDuration = (float) numball.Number * numballToStunMult;        
+        Stun(stunDuration);
+    }
+
+    public void Stun(float duration)
+    {
+        if (stunRoutine != null) StopCoroutine(stunRoutine);
+        stunRoutine = StartCoroutine(StunRoutine(duration));
+    }
+
+    IEnumerator StunRoutine(float duration)
+    {
+        // set stun
+        stunned = true;
+        agent.isStopped = true;
+        animator.SetStun(true);
+
+        yield return new WaitForSeconds(duration);
+
+        // remove stun
+        stunned = false;
+        agent.isStopped = false;
+        animator.SetStun(false);
+    }
+
+    // called when Calculoid loses all of its health
+    public void Crash()
+    {
+
     }
 }

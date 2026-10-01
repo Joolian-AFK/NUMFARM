@@ -36,4 +36,9 @@ public class CalculoidAnimator : MonoBehaviour
     {
         animator.SetTrigger("Attack");
     }
+
+    public void SetStun(bool stun)
+    {
+        animator.SetBool("Stun", stun);
+    }
 }
