@@ -22,6 +22,12 @@ public class NumballGeneratorSpeedUpgrader : MonoBehaviour
 
     int numberOfUpgrades = 0;
 
+    void Start()
+    {
+        // get initial text color to return to after flashing
+        returnColor = flashText.color;
+    }
+
     void OnTriggerEnter(Collider other)
     {
         // get Numball

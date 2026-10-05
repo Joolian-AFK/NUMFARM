@@ -11,14 +11,15 @@ public class Clock : MonoBehaviour
     public bool timePassing = true;         // is time allowed to pass?
 
     // handle night time
-    bool nightStarted = false;                  // call events when night hits
-    public event Action NightStarted;       // other scripts can subscribe to trigger stuff when night hits
+    bool nightStarted = false;              // call events when night hits
 
-    // handle end of day
+    // for time-related events
+    public event Action DayStarted;
+    public event Action NightStarted;       // other scripts can subscribe to trigger stuff when night hits
     public event Action NightEnded;
 
     // let any script grab day progress
-    public float DayProgress { get; private set; }
+    public float DayProgress { get; private set; } = 1f;
 
     void Update()
     {
@@ -41,13 +42,25 @@ public class Clock : MonoBehaviour
         {
             NightEnded?.Invoke();
 
-            // reset time and move on to the next day
+            // stop time at end of day
             timePassing = false;
             currentTime = 0f;
             nightStarted = false;
-
             return;
         }
+    }
+
+    public void StartDay()
+    {
+        currentTime = 0f;
+        timePassing = true;
+        DayStarted?.Invoke();
+    }
+
+    public void EndDay()
+    {
+        currentTime = dayDuration;
+        timePassing = false;
     }
 
     public void StartTime()
@@ -58,5 +71,20 @@ public class Clock : MonoBehaviour
     public void StopTime()
     {
         timePassing = false;
+    }
+
+    public bool IsNight()
+    {
+        return currentTime >= dayDuration / 2;
+    }
+
+    public bool IsDay()
+    {
+        return currentTime < dayDuration / 2;
+    }
+
+    public void SetTime(float time0To1)
+    {
+        currentTime = Mathf.Lerp(0f, dayDuration, time0To1);
     }
 }

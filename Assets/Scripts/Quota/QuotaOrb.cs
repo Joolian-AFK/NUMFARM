@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class QuotaVoid : MonoBehaviour
+public class QuotaOrb : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public Quota quota;

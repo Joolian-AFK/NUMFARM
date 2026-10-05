@@ -57,7 +57,7 @@ MonoBehaviour:
   sequenceText: {fileID: 1270333269939214465}
   spawnPoint: {fileID: 2268220585146103118}
   numbersUnlocked: 5
-  spawnInterval: 5
+  spawnInterval: 10
   intervalUpgradeMultiplier: 0.9
   ejectForce: 5
 --- !u!1 &1231747183135155280
@@ -709,7 +709,7 @@ GameObject:
   - component: {fileID: 7213979543610418720}
   - component: {fileID: 1204981241299295414}
   - component: {fileID: 3302263133452914690}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Upgrade Trigger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9345,7 +9345,7 @@ GameObject:
   - component: {fileID: 2137362071031468310}
   - component: {fileID: 1831117961750778290}
   - component: {fileID: 109377243989773304}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Upgrade Trigger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9710,7 +9710,7 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 100
+      scalar: 25
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -14412,7 +14412,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: What is the next number?
+  m_text: Next number in sequence?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -14439,11 +14439,11 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 2
-  m_fontSizeBase: 2
+  m_fontSize: 1.95
+  m_fontSizeBase: 1
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 1
   m_fontSizeMax: 72
   m_fontStyle: 32
   m_HorizontalAlignment: 2

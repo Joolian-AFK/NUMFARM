@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 8651023303635049634}
   - component: {fileID: 784924581966973671}
   m_Layer: 7
-  m_Name: Quota Void
+  m_Name: Quota Orb
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

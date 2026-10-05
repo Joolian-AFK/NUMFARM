@@ -4,7 +4,7 @@ using UnityEngine;
 public class Quota : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
-    public QuotaVoid quotaVoid;
+    public QuotaOrb quotaVoid;
 
     [Header("ATTRIBUTES")]
     public int filledQuota = 0;
