@@ -4,8 +4,8 @@ using UnityEngine;
 public class PlayerStamina : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
-    public PlayerMovement movement;     // to understand if we are running or not
     public PlayerVacuum vacuum;         // when using vacuum, we do not recover stamina
+    PlayerMovement movement;            // to understand if we are running or not
 
     [Header("ATTRIBUTES")]
     public float maxStamina = 100f;
@@ -21,6 +21,9 @@ public class PlayerStamina : MonoBehaviour
 
     void Start()
     {
+        // get dependencies
+        movement = GetComponent<PlayerMovement>();
+
         Stamina = maxStamina;
     }
 

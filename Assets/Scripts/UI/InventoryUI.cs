@@ -5,11 +5,10 @@ public class InventoryUI : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public RectTransform rectTransform;
-    public PlayerInput input;               // needed to get scroll input
     public PlayerInventory inventory;       // needed to respond to inventory updates
+    NumballManager numballManager;          // needed to determine how the numball slot should appear
 
     [Header("")]
-    public NumballManager numballManager;   // needed to determine how the numball slot should appear
     public GameObject slotPrefab;           // slot prefab to instantiate in a grid
     public Transform slotGrid;              // grid container of slots
     public CanvasGroup group;               // the whole inventory group to control alpha and interaction globally
@@ -22,8 +21,6 @@ public class InventoryUI : MonoBehaviour
     public float openingDuration = 0.25f;
     public float closingDuration = 0.25f;
 
-    bool open = false;                      // state of inventory
-
     NumballUI[] slots;                  
     int firstVisibleIndex = 0;              // track where we are in the inventory
 
@@ -32,9 +29,12 @@ public class InventoryUI : MonoBehaviour
 
     void Start()
     {
-        slots = new NumballUI[slotsVisible];
+        // get global dependencies
+        numballManager = FindAnyObjectByType<NumballManager>();
 
         // create grid of Numball slots
+        slots = new NumballUI[slotsVisible];
+
         for (int i = 0; i < slotsVisible; i++)
         {
             GameObject slot = Instantiate(slotPrefab, slotGrid);
@@ -49,34 +49,27 @@ public class InventoryUI : MonoBehaviour
 
     void Scroll(float scroll)
     {
-        // enables to scroll through inventory when it is open
-        if (open)
-        {
-            // forward / backward scroll
-            if (scroll > 0f) firstVisibleIndex++;
-            else if (scroll < 0f) firstVisibleIndex--;
+        // forward / backward scroll
+        if (scroll > 0f) firstVisibleIndex++;
+        else if (scroll < 0f) firstVisibleIndex--;
                 
-            // display new stuff we are able to see
-            Refresh();
-        }
+        // display new stuff we are able to see
+        Refresh();
     }
 
-    void Toggle()
+    void Toggle(bool open)
     {
-        // toggle inventory on & off
-        open = !open;
+        if (open)
+        {
+            Refresh();
+            Open();
+        }
 
-        if (open) Open();
         else Close();
     }
 
     void Open()
     {
-        // lock movement
-        input.killLook = true;
-        input.killPrimaryFire = true;
-        input.killSecondaryFire = true;
-
         // unlock cursor
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -100,15 +93,13 @@ public class InventoryUI : MonoBehaviour
         ScaleTo(Vector3.zero, closingDuration);
         AlphaTo(0f, closingDuration);
         group.interactable = false;
-
-        // unlock movement
-        input.killLook = false;
-        input.killPrimaryFire = false;
-        input.killSecondaryFire = false;
     }
 
     void Refresh()
     {
+        // avoid unnecessary updates if inventory isn't open
+        if (!inventory.IsOpen) return;
+
         for (int i = firstVisibleIndex; i < firstVisibleIndex + slotsVisible; i++)
         {
             // display nothing if outside of inventory
@@ -176,7 +167,7 @@ public class InventoryUI : MonoBehaviour
         alphaRoutine = null;
     }
 
-    // automatically update UI based on inventory changes
-    void OnEnable() { input.InventoryFired += Toggle; input.Scrolled += Scroll; inventory.InventoryUpdated += Refresh; }
-    void OnDisable() { input.InventoryFired -= Toggle; input.Scrolled -= Scroll;  inventory.InventoryUpdated -= Refresh; }
+    // automatically update UI based on inventory interaction
+    void OnEnable() { inventory.Toggled += Toggle; inventory.Scrolled += Scroll; inventory.Updated += Refresh; }
+    void OnDisable() { inventory.Toggled -= Toggle; inventory.Scrolled -= Scroll; inventory.Updated -= Refresh; }
 }

@@ -4,35 +4,27 @@ using UnityEngine;
 
 public class PlayerInventory : MonoBehaviour
 {
+    // to open and close inventory
+    [Header("DEPENDENCIES")]
+    public PlayerInput input;
+
     // numballs inside the vacuum
     public List<int> Numballs { get; private set; } = new();
 
     // allow for UI to update when inventory changes
-    public event Action InventoryUpdated;
+    public event Action Updated;
+    public event Action<bool> Toggled;
+    public event Action<float> Scrolled;
+
+    // allow to inspect if inventory is open
+    public bool IsOpen { get; private set; } = false;
 
     // get a Numball
     public void Gain(Numball numball)
     {
         Numballs.Insert(0, numball.Number);
-        InventoryUpdated?.Invoke();
+        Updated?.Invoke();
     }
-
-    //// remove and get last Numball grabbed
-    //public int PopLast()
-    //{
-    //    // don't do anything if empty
-    //    if (IsEmpty())
-    //        return -1;
-
-    //    // remove numball from list
-    //    int lastIndex = Numballs.Count - 1;
-    //    int lastNumber = Numballs[lastIndex];
-    //    Numballs.RemoveAt(lastIndex);
-    //    InventoryUpdated?.Invoke();
-
-    //    // finally return numball
-    //    return lastNumber;
-    //}
 
     // remove and get last Numball grabbed
     public int PopFirst()
@@ -44,7 +36,7 @@ public class PlayerInventory : MonoBehaviour
         // remove numball from list
         int firstNumber = Numballs[0];
         Numballs.RemoveAt(0);
-        InventoryUpdated?.Invoke();
+        Updated?.Invoke();
 
         // finally return numball
         return firstNumber;
@@ -58,14 +50,14 @@ public class PlayerInventory : MonoBehaviour
         // now move numball to first spot
         Numballs.RemoveAt(index);
         Numballs.Insert(0, numballToMove);
-        InventoryUpdated?.Invoke();
+        Updated?.Invoke();
     }
 
     public void Sort()
     {
         Numballs.Sort();
 
-        InventoryUpdated?.Invoke();
+        Updated?.Invoke();
     }
 
     public void SortReversed()
@@ -73,8 +65,28 @@ public class PlayerInventory : MonoBehaviour
         Numballs.Sort();
         Numballs.Reverse();
 
-        InventoryUpdated?.Invoke();
+        Updated?.Invoke();
     }
 
     public bool IsEmpty() { return Numballs.Count == 0; }
+
+    // control inventory
+    public void Toggle()
+    {
+        IsOpen = !IsOpen;
+        Toggled?.Invoke(IsOpen);   // UI updates automatically through this
+    }
+
+    public void Scroll(float scroll)
+    {
+        // scroll through inventory when it's open
+        if (IsOpen)
+        {
+            Scrolled?.Invoke(scroll);  // UI updates based on the scroll
+        }
+    }
+
+    // input to control inventory
+    void OnEnable() { input.InventoryFired += Toggle; input.Scrolled += Scroll; }
+    void OnDisable() { input.InventoryFired -= Toggle; input.Scrolled -= Scroll; }
 }

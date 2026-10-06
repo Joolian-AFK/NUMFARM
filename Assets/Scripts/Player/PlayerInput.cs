@@ -25,11 +25,6 @@ public class PlayerInput : MonoBehaviour
     public event Action SecondaryPressed;
     public event Action SecondaryReleased;
 
-    // killing specific input
-    public bool killLook = false;
-    public bool killPrimaryFire = false;
-    public bool killSecondaryFire = false;
-
     public void OnMove(InputAction.CallbackContext context)
     {
         // WASD / left stick input
@@ -39,8 +34,6 @@ public class PlayerInput : MonoBehaviour
 
     public void OnLook(InputAction.CallbackContext context)
     {
-        if (killLook) return;
-
         // mouse / right stick input
         LookInput = context.ReadValue<Vector2>();
     }
@@ -96,8 +89,6 @@ public class PlayerInput : MonoBehaviour
 
     public void OnPrimaryFire(InputAction.CallbackContext context)
     {
-        if (killPrimaryFire) return;
-
         // press to use vacuum, release to stop
         if (context.started)
             PrimaryPressed?.Invoke();
@@ -108,8 +99,6 @@ public class PlayerInput : MonoBehaviour
 
     public void OnSecondaryFire(InputAction.CallbackContext context)
     {
-        if (killSecondaryFire) return;
-
         // press to use vacuum, release to stop
         if (context.started)
             SecondaryPressed?.Invoke();

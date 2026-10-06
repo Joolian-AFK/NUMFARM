@@ -938,9 +938,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryUI
   rectTransform: {fileID: 128488975}
-  input: {fileID: 2449663736154437170}
   inventory: {fileID: 2449663736154437165}
-  numballManager: {fileID: 1676940576}
   slotPrefab: {fileID: 8922000370870793736, guid: a7193ac180ea00d478020f466f0664af, type: 3}
   slotGrid: {fileID: 888961566}
   group: {fileID: 128488976}
@@ -1850,7 +1848,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35616f7f7a250d141bdda1b777fe13e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Clock
-  dayDuration: 60
+  dayDuration: 600
   currentTime: 0
   timePassing: 0
 --- !u!43 &305828272
@@ -2487,7 +2485,7 @@ PrefabInstance:
       objectReference: {fileID: 1292381912}
     - target: {fileID: 313529884280810409, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: m_VersionIndex
-      value: 273
+      value: 342
       objectReference: {fileID: 0}
     - target: {fileID: 832522644627134059, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: m_Mesh
@@ -2495,7 +2493,7 @@ PrefabInstance:
       objectReference: {fileID: 1732474173}
     - target: {fileID: 832522644627134059, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: m_VersionIndex
-      value: 273
+      value: 342
       objectReference: {fileID: 0}
     - target: {fileID: 2763378859368302396, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: sequence
@@ -9364,7 +9362,7 @@ PrefabInstance:
       objectReference: {fileID: 38020645}
     - target: {fileID: 313529884280810409, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: m_VersionIndex
-      value: 273
+      value: 342
       objectReference: {fileID: 0}
     - target: {fileID: 832522644627134059, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: m_Mesh
@@ -9372,7 +9370,7 @@ PrefabInstance:
       objectReference: {fileID: 1340069935}
     - target: {fileID: 832522644627134059, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: m_VersionIndex
-      value: 273
+      value: 342
       objectReference: {fileID: 0}
     - target: {fileID: 2763378859368302396, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: sequence
@@ -11211,7 +11209,7 @@ PrefabInstance:
       objectReference: {fileID: 1559849526}
     - target: {fileID: 4237017322567823777, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
       propertyPath: m_VersionIndex
-      value: 1255
+      value: 1303
       objectReference: {fileID: 0}
     - target: {fileID: 4543027323179160474, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
       propertyPath: m_Mesh
@@ -11219,7 +11217,7 @@ PrefabInstance:
       objectReference: {fileID: 1288737140}
     - target: {fileID: 4543027323179160474, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
       propertyPath: m_VersionIndex
-      value: 1186
+      value: 1234
       objectReference: {fileID: 0}
     - target: {fileID: 5239387796550861085, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
       propertyPath: m_LocalPosition.x
@@ -11281,17 +11279,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7de9f3cea3fc89242b10320d538c31cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
---- !u!114 &2449663736154437170 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1283147324280356980, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
-  m_PrefabInstance: {fileID: 2449663736154437164}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 784a141258625344881af83ed08f42bb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerInput
 --- !u!4 &2449663736154437175 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3432987921999141462, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
@@ -11738,7 +11725,7 @@ PrefabInstance:
       objectReference: {fileID: 1045143304}
     - target: {fileID: 313529884280810409, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: m_VersionIndex
-      value: 681
+      value: 750
       objectReference: {fileID: 0}
     - target: {fileID: 832522644627134059, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: m_Mesh
@@ -11746,7 +11733,7 @@ PrefabInstance:
       objectReference: {fileID: 2015718036}
     - target: {fileID: 832522644627134059, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: m_VersionIndex
-      value: 771
+      value: 840
       objectReference: {fileID: 0}
     - target: {fileID: 2763378859368302396, guid: c714bbc426f3c5c439f108ade0aae13a, type: 3}
       propertyPath: spawnInterval

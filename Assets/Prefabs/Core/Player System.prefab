@@ -1533,9 +1533,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 784a141258625344881af83ed08f42bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInput
-  killLook: 0
-  killPrimaryFire: 0
-  killSecondaryFire: 0
 --- !u!114 &8426106094906200105
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1548,20 +1545,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 005989659bc91ce40a07d2cdc2dd9e6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
-  input: {fileID: 1283147324280356980}
+  vacuum: {fileID: 1565539195060072598}
   body: {fileID: 3554256991609388872}
   viewpoint: {fileID: 8237597094026691885}
   feet: {fileID: 38376786404767521}
-  stamina: {fileID: 2877452818957929286}
-  vacuum: {fileID: 1565539195060072598}
-  animator: {fileID: 3985977341903791469}
   groundLayer:
     serializedVersion: 2
     m_Bits: 1
   speed: 10
+  runSpeed: 15
+  vacuumSpeed: 7.5
   acceleration: 25
   jumpHeight: 5
-  runSpeed: 20
   lookSensitivity: 50
 --- !u!114 &1380321554409691217
 MonoBehaviour:
@@ -1589,11 +1584,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1ab6a9600ba2294ea8430dbb7367da4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
-  movement: {fileID: 8426106094906200105}
   vacuum: {fileID: 1565539195060072598}
   maxStamina: 100
   recoverySpeed: 10
-  depletionSpeed: 30
+  depletionSpeed: 25
   fatigueThreshold: 25
 --- !u!114 &4191112278368680329
 MonoBehaviour:
@@ -1607,6 +1601,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7de9f3cea3fc89242b10320d538c31cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
+  input: {fileID: 1283147324280356980}
 --- !u!114 &3985977341903791469
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1620,7 +1615,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimation
   animator: {fileID: 5967337400139739835}
-  player: {fileID: 8426106094906200105}
 --- !u!114 &6117740277716153951
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12534,17 +12528,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa9dbe16142330c448ba748a25058343, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerVacuum
-  numballManager: {fileID: 0}
   input: {fileID: 1283147324280356980}
   playerCamera: {fileID: 7689772641248796059}
   inventory: {fileID: 4191112278368680329}
-  vacuumEnd: {fileID: 7919880194801623365}
   handTransform: {fileID: 2683083020892288028}
   vacuumTransform: {fileID: 2584720940631202756}
   aimTransform: {fileID: 4090334741857472407}
   animator: {fileID: 2342647984861319993}
   vacuumParticles: {fileID: 9075476461181779416}
   shotParticles: {fileID: 6983572210302817906}
+  vacuumEnd: {fileID: 7919880194801623365}
   numballLayer:
     serializedVersion: 2
     m_Bits: 64

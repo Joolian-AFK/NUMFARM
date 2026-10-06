@@ -3,11 +3,10 @@ using UnityEngine;
 public class PlayerVacuum : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
-    public NumballManager numballManager;       // to shoot numballs
     public PlayerInput input;                   // to detect input
     public Transform playerCamera;              // for raycast purposes
     public PlayerInventory inventory;           // to store Numballs vacuumed
-    public Transform vacuumEnd;                 // to visually absorb the Numball
+    NumballManager numballManager;              // to shoot numballs
 
     [Header("")]
     public Transform handTransform;             // follow hand when not used
@@ -18,6 +17,7 @@ public class PlayerVacuum : MonoBehaviour
     public Animator animator;                   // to display vacuum gun animations
     public ParticleSystem vacuumParticles;      // to play animation while vacuuming
     public ParticleSystem shotParticles;        // to play shot animation
+    public Transform vacuumEnd;                 // to visually absorb the Numball
 
     [Header("")]
     public LayerMask numballLayer;              // to check if we hit a Numball;
@@ -44,6 +44,12 @@ public class PlayerVacuum : MonoBehaviour
 
     // control variables
     Vector3 raycastDirection;
+
+    void Start()
+    {
+        // get global dependencies
+        numballManager = FindAnyObjectByType<NumballManager>();
+    }
 
     void Update()
     {
@@ -149,6 +155,9 @@ public class PlayerVacuum : MonoBehaviour
     // shoot Numball
     public void Fire()
     {
+        // do not allow firing if inventory is open
+        if (inventory.IsOpen) return;
+
         switch (state)
         {
             case State.None:
@@ -184,13 +193,13 @@ public class PlayerVacuum : MonoBehaviour
         return Physics.Raycast(playerCamera.position, directionToPoint, distance, obstructionLayer);
     }
 
-    // subscribe to firing inputs
-    void OnEnable() { input.PrimaryPressed += Fire; input.PrimaryReleased += StopFire; input.SecondaryPressed += Aim; input.SecondaryReleased += StopAim; }
-    void OnDisable() { input.PrimaryPressed -= Fire; input.PrimaryReleased -= StopFire; input.SecondaryPressed -= Aim; input.SecondaryReleased -= StopAim; }
-
     // return when vacuum is being used
     public bool InUse()
     {
         return state != State.None;
     }
+
+    // subscribe to firing inputs
+    void OnEnable() { input.PrimaryPressed += Fire; input.PrimaryReleased += StopFire; input.SecondaryPressed += Aim; input.SecondaryReleased += StopAim; }
+    void OnDisable() { input.PrimaryPressed -= Fire; input.PrimaryReleased -= StopFire; input.SecondaryPressed -= Aim; input.SecondaryReleased -= StopAim; }
 }

@@ -4,11 +4,17 @@ public class PlayerAnimator : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public Animator animator;
-    public PlayerMovement player;
+    PlayerMovement player;
 
     // helpers
     Vector2 horizontalVelocity;
     float velocity;
+
+    void Start()
+    {
+        // get dependencies
+        player = GetComponent<PlayerMovement>();
+    }
 
     void FixedUpdate()
     {
