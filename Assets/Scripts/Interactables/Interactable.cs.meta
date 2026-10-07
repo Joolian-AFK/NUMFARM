@@ -1,2 +1,13 @@
 fileFormatVersion: 2
 guid: f09811bc10d10b54ba96ec5f5e10ee24
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - interactionIconPrefab: {fileID: 6043304357133161377, guid: f9f85253bc2847c4e8c05fa354152b87, type: 3}
+  - interactionPoint: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

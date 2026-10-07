@@ -6,12 +6,10 @@ public class InventoryUI : MonoBehaviour
     [Header("DEPENDENCIES")]
     public RectTransform rectTransform;
     public PlayerInventory inventory;       // needed to respond to inventory updates
-    NumballManager numballManager;          // needed to determine how the numball slot should appear
-
-    [Header("")]
     public GameObject slotPrefab;           // slot prefab to instantiate in a grid
     public Transform slotGrid;              // grid container of slots
     public CanvasGroup group;               // the whole inventory group to control alpha and interaction globally
+    NumballManager numballManager;          // needed to determine how the numball slot should appear
 
     [Header("ATTRIBUTES")]
     public int slotsVisible = 100;          // needs tinkering so we display the right amount of slots we are able to see

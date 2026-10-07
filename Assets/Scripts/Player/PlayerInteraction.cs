@@ -19,6 +19,7 @@ public class PlayerInteraction : MonoBehaviour
         if (interactable != null && !interactablesInArea.Contains(interactable))
         {
             interactablesInArea.Add(interactable);
+            interactable.Highlight(true);
         }
     }
 
@@ -31,6 +32,7 @@ public class PlayerInteraction : MonoBehaviour
         if (interactable != null)
         {
             interactablesInArea.Remove(interactable);
+            interactable.Highlight(false);
         }
     }
 
