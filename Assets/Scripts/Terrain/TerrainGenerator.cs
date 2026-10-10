@@ -21,6 +21,15 @@ public class TerrainGenerator : MonoBehaviour
     [Header("TERRAIN")]
     public List<TerrainFeature> features;                   // all parts of the terrain, defined from inspector
 
+    [Header("RANDOMIZATION")]
+    public Vector2Int numberOfRandomFeatures = new(5, 10);
+    public Vector2 radiusRange = new(50f, 250f);
+    public Vector2 heightRange = new(0.1f, 0.5f);
+    public bool excludeHills = false;
+    public bool excludeMountains = false;
+    public bool excludeDepressions = false;
+    public bool excludeCraters = true;
+
     [Header("TREES")]
     public int numberOfTrees;
 
@@ -58,10 +67,87 @@ public class TerrainGenerator : MonoBehaviour
         terrainData.SetHeights(0, 0, heights);
     }
 
-    [ContextMenu("Randomize Terrain")]
-    public void RandomizeTerrain()
+    [ContextMenu("Randomize Current Features")]
+    public void RandomizeCurrentFeatures()
     {
-        
+        foreach (TerrainFeature feature in features)
+        {
+            Vector2 randomLocation = GetRandomXZ();
+
+            feature.x = randomLocation.x;
+            feature.z = randomLocation.y;
+
+            feature.height = Random.Range(feature.heightRange.x, feature.heightRange.y);
+            feature.radius = Random.Range(feature.radiusRange.x, feature.radiusRange.y);
+        }
+
+        GenerateTerrain();
+        PromptToSave();
+    }
+
+    [ContextMenu("Generate New Features")]
+    public void GenerateNewFeatures()
+    {
+        features.Clear();
+        int numFeatures = Random.Range(numberOfRandomFeatures.x, numberOfRandomFeatures.y);
+
+        for(int i = 0; i < numFeatures; i++)
+        {
+            // create a new random feature
+            TerrainFeature newFeature = new();
+
+            // set random type
+            int numberOfTypes = System.Enum.GetValues(typeof(TerrainFeature.TerrainType)).Length;
+            newFeature.type = (TerrainFeature.TerrainType) Random.Range(0, numberOfTypes);
+
+            // set random location
+            Vector2 randomLocation = GetRandomXZ();
+            newFeature.x = randomLocation.x;
+            newFeature.z = randomLocation.y;
+
+            // set random attributes
+            newFeature.height = Random.Range(heightRange.x, heightRange.y);
+            newFeature.radius = Random.Range(radiusRange.x, radiusRange.y);
+
+            // exclude terrain types
+            if (excludeCraters)
+            {
+                while (newFeature.type == TerrainFeature.TerrainType.crater)
+                {
+                    newFeature.type = (TerrainFeature.TerrainType)Random.Range(0, numberOfTypes);
+                }
+            }
+
+            if (excludeDepressions)
+            {
+                while (newFeature.type == TerrainFeature.TerrainType.depression)
+                {
+                    newFeature.type = (TerrainFeature.TerrainType)Random.Range(0, numberOfTypes);
+                }
+            }
+
+            if (excludeHills)
+            {
+                while (newFeature.type == TerrainFeature.TerrainType.hill)
+                {
+                    newFeature.type = (TerrainFeature.TerrainType)Random.Range(0, numberOfTypes);
+                }
+            }
+
+            if (excludeMountains)
+            {
+                while (newFeature.type == TerrainFeature.TerrainType.mountain)
+                {
+                    newFeature.type = (TerrainFeature.TerrainType)Random.Range(0, numberOfTypes);
+                }
+            }
+
+            // add it to list of features
+            features.Add(newFeature);
+        }
+
+        GenerateTerrain();
+        PromptToSave();
     }
 
     [ContextMenu("Generate Trees")]
@@ -128,6 +214,15 @@ public class TerrainGenerator : MonoBehaviour
         // get random position in world space
         Vector3 randomPosition = new Vector3(randomX, terrainY, randomZ) + terrain.transform.position;
         return randomPosition;
+    }
+
+    Vector2 GetRandomXZ()
+    {
+        // randomize position on terrain
+        float randomX = Random.Range(0f, terrainData.size.x);
+        float randomZ = Random.Range(0f, terrainData.size.z);
+
+        return new(randomX, randomZ);
     }
 
     [ContextMenu("Remove Grass")]

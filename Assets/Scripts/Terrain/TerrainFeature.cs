@@ -14,6 +14,7 @@ public class TerrainFeature
     }
 
     // feature data to fill out in the inspector
+    [Header("ATTRIBUTES")]
     public TerrainType type;
 
     [Range(0f, 1000f)]
@@ -27,6 +28,10 @@ public class TerrainFeature
 
     [Range(0f, 0.5f)]
     public float height;
+
+    [Header("RANDOMIZATION")]
+    public Vector2 radiusRange = new(50f, 500f);
+    public Vector2 heightRange = new(0.1f, 0.5f);
 
     // used by terrain generator to get contribution of feature to a point's height
     public float GetHeightAt(Vector2 point)
