@@ -9,7 +9,8 @@ public class Interactable : MonoBehaviour
 
     public virtual void Start()
     {
-        icon = Instantiate(interactionIconPrefab, transform.position, Quaternion.identity).GetComponent<InteractionIcon>();
+        if (interactionPoint == null) interactionPoint = transform;
+        icon = Instantiate(interactionIconPrefab, interactionPoint.position, Quaternion.identity, transform).GetComponent<InteractionIcon>();
     }
 
     // interact with the interactable
@@ -21,6 +22,8 @@ public class Interactable : MonoBehaviour
     // show icon of the interactable
     public virtual void Highlight(bool highlight)
     {
+        Debug.Log("Highlight");
+
         if (highlight) icon.Show();
         else icon.Hide();
     }

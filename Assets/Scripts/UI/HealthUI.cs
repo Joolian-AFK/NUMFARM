@@ -9,6 +9,12 @@ public class HealthUI : MonoBehaviour
     public Image healthbar;
     public TextMeshProUGUI healthNumber;
 
+    void Start()
+    {
+        // automatically get references
+        if (health == null) health = FindAnyObjectByType<PlayerHealth>();
+    }
+
     void UpdateHealth(int health, int maxHealth)
     {
         healthbar.fillAmount = (float) health / maxHealth;

@@ -66,7 +66,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9b6e90b59878639459a3b2a5e06d3d6c, type: 2}
+  - {fileID: 2100000, guid: 6df495f6ccf7d5645bb92159adc07304, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -100,7 +100,6 @@ GameObject:
   m_Component:
   - component: {fileID: 6469095597757589189}
   - component: {fileID: 4887457233632294639}
-  - component: {fileID: 1201422187783533927}
   - component: {fileID: 768640141036390188}
   m_Layer: 11
   m_Name: Power Switch
@@ -138,7 +137,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0518dba8f866b64aa279af877fda87d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PowerSwitch
-  interactionIconPrefab: {fileID: 6043304357133161377, guid: f9f85253bc2847c4e8c05fa354152b87, type: 3}
+  interactionIconPrefab: {fileID: 0}
   interactionPoint: {fileID: 2756883828461098251}
   switchPivot: {fileID: 1202160711061454900}
   clock: {fileID: 0}
@@ -146,20 +145,6 @@ MonoBehaviour:
   animationSpeed: 5
   rotationUp: {x: 0.3826835, y: 0, z: 0, w: -0.9238795}
   rotationDown: {x: 0.38268346, y: 0, z: 0, w: 0.9238795}
---- !u!114 &1201422187783533927
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3577205971503896674}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f09811bc10d10b54ba96ec5f5e10ee24, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Interactable
-  interactionIconPrefab: {fileID: 6043304357133161377, guid: f9f85253bc2847c4e8c05fa354152b87, type: 3}
-  interactionPoint: {fileID: 0}
 --- !u!135 &768640141036390188
 SphereCollider:
   m_ObjectHideFlags: 0

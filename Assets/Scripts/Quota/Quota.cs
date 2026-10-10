@@ -16,7 +16,7 @@ public class Quota : MonoBehaviour
     void Start()
     {
         // initial quota update so UI can sync
-        QuotaUpdate.Invoke(filledQuota, targetQuota);
+        QuotaUpdate?.Invoke(filledQuota, targetQuota);
     }
 
     public void Fill(int number)

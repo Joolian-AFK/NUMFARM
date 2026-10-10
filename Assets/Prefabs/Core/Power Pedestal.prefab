@@ -1082,6 +1082,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Power Switch
       objectReference: {fileID: 0}
+    - target: {fileID: 4887457233632294639, guid: c580f06cacbedfb4b99c08604e7c0272, type: 3}
+      propertyPath: interactionIconPrefab
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6469095597757589189, guid: c580f06cacbedfb4b99c08604e7c0272, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

@@ -15,6 +15,12 @@ public class StaminaUI : MonoBehaviour
 
     Coroutine colorRoutine;
 
+    void Start()
+    {
+        // automatically get references
+        if (stamina == null) stamina = FindAnyObjectByType<PlayerStamina>();
+    }
+
     void Update()
     {
         // gauge automatically updates every frame
