@@ -5,21 +5,25 @@ public class QuotaOrb : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public Quota quota;
+    public Clock clock;
+    public Collider triggerCollider;
 
     [Header("ANIMATION")]
     public float scaleUpTime = 0.125f;
     public float scaleDownTime = 1.0f;
     public float numberToScaleIncrease = 0.01f;      // how much to increase scale based on number fed
     public float rotationSpeed = 0.125f;
+    public float numballAbsorptionTime = 1f;
 
-    Vector3 originScale;
+    Vector3 defaultScale;
     Coroutine pulseRoutine;
     Transform player;
 
     void Start()
     {
-        // to return to after we eat Numballs
-        originScale = transform.localScale;
+        triggerCollider.enabled = false;
+        transform.localScale = Vector3.zero;
+
         player = FindAnyObjectByType<PlayerMovement>().transform;
     }
 
@@ -36,7 +40,7 @@ public class QuotaOrb : MonoBehaviour
         if (numball != null)
         {
             // remove Numball
-            numball.Absorb(transform);
+            numball.Absorb(transform, numballAbsorptionTime);
 
             // feed Numball value to quota
             int number = numball.Number;
@@ -68,11 +72,13 @@ public class QuotaOrb : MonoBehaviour
         Vector3 startScale = transform.localScale;
         Vector3 targetScale = transform.localScale + Vector3.one * numberToScaleIncrease;
         float time = 0f;
+        float progress;
 
         while(time < scaleUpTime)
         {
             time += Time.deltaTime;
-            transform.localScale = Vector3.Lerp(startScale, targetScale, time / scaleUpTime);
+            progress = Mathf.SmoothStep(0f, 1f, time / scaleUpTime);
+            transform.localScale = Vector3.Lerp(startScale, targetScale, progress);
             yield return null;
         }
 
@@ -85,12 +91,31 @@ public class QuotaOrb : MonoBehaviour
         while (time < scaleDownTime)
         {
             time += Time.deltaTime;
-            transform.localScale = Vector3.Lerp(startScale, originScale, time / scaleDownTime);
+            progress = Mathf.SmoothStep(0f, 1f, time / scaleDownTime);
+            transform.localScale = Vector3.Lerp(startScale, defaultScale, progress);
             yield return null;
         }
 
         // end routine always back at original scale
-        transform.localScale = originScale;
+        transform.localScale = defaultScale;
         pulseRoutine = null;
     }
+
+    void Appear()
+    {
+        triggerCollider.enabled = true;
+        defaultScale = Vector3.one;
+        Pulse(1);
+    }
+
+    void Disappear()
+    {
+        triggerCollider.enabled = false;
+        defaultScale = Vector3.zero;
+        Pulse(1);
+    }
+
+    // subscribe to Clock events
+    void OnEnable() { clock.DayStarted += Appear; clock.NightEnded += Disappear; }
+    void OnDisable() { clock.DayStarted -= Appear; clock.NightEnded -= Disappear; }
 }

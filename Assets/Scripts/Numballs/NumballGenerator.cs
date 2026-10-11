@@ -5,17 +5,17 @@ using UnityEngine;
 public class NumballGenerator : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
-    NumballManager numballManager;              // to spawn Numballs
     public NumberSequence sequence;             // custom number sequence for each generator
     public TextMeshPro sequenceText;            // text to display number sequence
-    public Transform spawnPoint;                // where to spawn Numballs
+    public Transform ejector;                   // where to spawn Numballs
+    NumballManager numballManager;              // to spawn Numballs
+    Clock clock;
 
     [Header("ATTRIBUTES")]
     public int numbersUnlocked = 5;                     // starting range of numbers in the sequence
     public float spawnInterval = 5f;                    // how much we wait before spawning a numball
     public float intervalUpgradeMultiplier = 0.9f;      // how much we multiply the interval duration for each upgrade
     public float ejectForce = 5f;                       // launch speed of Numballs when spawned
-    public Vector3 ejectDirection = Vector3.forward;    // direction where Numballs are shot out
     public float maxAngleOffset = 5f;                   // apply random angle offset to Numballs being shot out
 
     int sequenceIndex = 0;                              // where we are in the sequence
@@ -24,6 +24,7 @@ public class NumballGenerator : MonoBehaviour
     {
         // get additional dependencies
         numballManager = FindAnyObjectByType<NumballManager>();
+        clock = FindAnyObjectByType<Clock>();
 
         // display generator's sequence
         sequenceText.text = GetSequenceString();
@@ -38,6 +39,9 @@ public class NumballGenerator : MonoBehaviour
         {
             yield return new WaitForSeconds(spawnInterval * intervalUpgradeMultiplier);
 
+            // if time is paused, do not spawn anything
+            if (!clock.timePassing) continue;
+
             // get next value
             int value = sequence.GetNumber(sequenceIndex);
 
@@ -50,12 +54,12 @@ public class NumballGenerator : MonoBehaviour
                 Random.Range(-15f, 15f), 
                 Random.Range(-15f, 15f), 
                 Random.Range(-15f, 15f)) 
-                * ejectDirection;
+                * ejector.forward;
 
             offsetDirection.Normalize();
 
             // finally, SPAWN THE NUMBALL!!!
-            numballManager.SpawnNumball(value, spawnPoint.position, offsetDirection, ejectForce);
+            numballManager.SpawnNumball(value, ejector.position, offsetDirection, ejectForce);
         }
     }
 

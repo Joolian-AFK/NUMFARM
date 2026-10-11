@@ -5,6 +5,7 @@ public class NumballGeneratorMovement : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public Transform root;
+    Clock clock;
 
     [Header("ATTRIBUTES")]
     public Vector3 liftDestination;
@@ -26,14 +27,16 @@ public class NumballGeneratorMovement : MonoBehaviour
 
     void Start()
     {
+        clock = FindAnyObjectByType<Clock>();
+
         RandomizeRotationSpeed();
         Lift();
     }
 
     void Update()
     {
-        // rotate when nothing is near
-        if (lifted)
+        // rotate when up in the air
+        if (lifted && clock.timePassing)
         {
             root.Rotate(0f, rotationSpeed * Time.deltaTime, 0f);
         }

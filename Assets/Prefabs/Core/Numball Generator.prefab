@@ -49,12 +49,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NumberGenerator
   sequence: {fileID: 11400000, guid: d347494bf54451c46bc31fcc973b2e6f, type: 2}
   sequenceText: {fileID: 1270333269939214465}
-  spawnPoint: {fileID: 4078299040841941816}
+  ejector: {fileID: 4078299040841941816}
   numbersUnlocked: 5
   spawnInterval: 10
   intervalUpgradeMultiplier: 0.9
   ejectForce: 5
-  ejectDirection: {x: 0, y: 0, z: 1}
   maxAngleOffset: 5
 --- !u!114 &9110693687016565759
 MonoBehaviour:
@@ -212,7 +211,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4078299040841941816}
   m_Layer: 0
-  m_Name: Numball Spawner
+  m_Name: Numball Ejector
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -341,7 +340,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NumballGeneratorMovement
   root: {fileID: 1645395399443039664}
   liftDestination: {x: 0, y: 10, z: 0}
-  descentDestination: {x: 0, y: 0, z: 0}
+  descentDestination: {x: 0, y: 1, z: 0}
   descentTime: 1
   liftTime: 1
   rotationSpeedRange: {x: 5, y: 30}
