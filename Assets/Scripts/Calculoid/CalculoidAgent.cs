@@ -6,7 +6,7 @@ public class CalculoidAgent : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public NavMeshAgent agent;
-    public Transform player;
+    public PlayerMovement player;
     public CalculoidAnimator animator;
     public CalculoidHealth health;
 
@@ -55,6 +55,9 @@ public class CalculoidAgent : MonoBehaviour
 
     void Start()
     {
+        if (player == null)
+            player = FindAnyObjectByType<PlayerMovement>();
+
         StartCoroutine(ChaseRoutine());
     }
 
@@ -69,7 +72,7 @@ public class CalculoidAgent : MonoBehaviour
             while (stunned) yield return null;
 
             // find nearest point on NavMesh to the player
-            if (NavMesh.SamplePosition(player.position, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(player.transform.position, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
             {
                 agent.SetDestination(hit.position);
             }

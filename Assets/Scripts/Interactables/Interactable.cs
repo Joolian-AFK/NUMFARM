@@ -1,9 +1,10 @@
+
 using UnityEngine;
 
 public class Interactable : MonoBehaviour
 {
     [Header("INTERACTABLE")]
-    public GameObject interactionIconPrefab;    
+    public GameObject interactionIconPrefab;    // to spawn interaction icon
     public Transform interactionPoint;          // needed to raycast properly to this object
     InteractionIcon icon;
 
@@ -22,8 +23,6 @@ public class Interactable : MonoBehaviour
     // show icon of the interactable
     public virtual void Highlight(bool highlight)
     {
-        Debug.Log("Highlight");
-
         if (highlight) icon.Show();
         else icon.Hide();
     }

@@ -15,8 +15,10 @@ public class NumballGenerator : MonoBehaviour
     public float spawnInterval = 5f;                    // how much we wait before spawning a numball
     public float intervalUpgradeMultiplier = 0.9f;      // how much we multiply the interval duration for each upgrade
     public float ejectForce = 5f;                       // launch speed of Numballs when spawned
+    public Vector3 ejectDirection = Vector3.forward;    // direction where Numballs are shot out
+    public float maxAngleOffset = 5f;                   // apply random angle offset to Numballs being shot out
 
-    int sequenceIndex = 0;                      // where we are in the sequence
+    int sequenceIndex = 0;                              // where we are in the sequence
 
     void Start()
     {
@@ -24,7 +26,7 @@ public class NumballGenerator : MonoBehaviour
         numballManager = FindAnyObjectByType<NumballManager>();
 
         // display generator's sequence
-        UpdateSequenceText();
+        sequenceText.text = GetSequenceString();
 
         // start spawning numbers
         StartCoroutine(SpawnRoutine());
@@ -43,13 +45,17 @@ public class NumballGenerator : MonoBehaviour
             sequenceIndex++;
             if (sequenceIndex >= numbersUnlocked) sequenceIndex = 0;
 
-            // randomize direction upward
-            Vector3 direction = Random.insideUnitSphere;
-            direction.y = Mathf.Abs(direction.y);
-            direction.Normalize();
+            // offset direction randomly
+            Vector3 offsetDirection = Quaternion.Euler(
+                Random.Range(-15f, 15f), 
+                Random.Range(-15f, 15f), 
+                Random.Range(-15f, 15f)) 
+                * ejectDirection;
+
+            offsetDirection.Normalize();
 
             // finally, SPAWN THE NUMBALL!!!
-            numballManager.SpawnNumball(value, spawnPoint.position, direction, ejectForce);
+            numballManager.SpawnNumball(value, spawnPoint.position, offsetDirection, ejectForce);
         }
     }
 
@@ -63,26 +69,7 @@ public class NumballGenerator : MonoBehaviour
     {
         // increase range by a number in the sequence
         numbersUnlocked++;
-        UpdateSequenceText();
-    }
-
-    void UpdateSequenceText()
-    {
-        // create string to display number sequence
-        string sequenceString = "";
-        for (int i = 0; i < numbersUnlocked; i++)
-        {
-            // gradually add numbers to string
-            string number = sequence.GetNumber(i).ToString();
-            sequenceString += number;
-
-            // last character shouldn't be a space
-            if (i != numbersUnlocked - 1)
-            sequenceString += " ";
-        }
-
-        // update text in the world
-        sequenceText.text = sequenceString;
+        sequenceText.text = GetSequenceString();
     }
 
     // get a random number from the sequence
@@ -104,5 +91,35 @@ public class NumballGenerator : MonoBehaviour
     public int GetMinNumber()
     {
         return sequence.GetNumber(0);
+    }
+
+    public string GetSequenceString()
+    {
+        // create string to display number sequence
+        string sequenceString = "";
+        for (int i = 0; i < numbersUnlocked; i++)
+        {
+            // gradually add numbers to string
+            string number = sequence.GetNumber(i).ToString();
+            sequenceString += number;
+
+            // last character shouldn't be a space
+            if (i != numbersUnlocked - 1)
+                sequenceString += " ";
+        }
+
+        return sequenceString;
+    }
+
+    // get sequence in integers
+    public int[] GetSequence()
+    {
+        int[] sequenceIntegers = new int[numbersUnlocked];
+        for (int i = 0; i < numbersUnlocked; i++)
+        {
+            sequenceIntegers[i] = sequence.GetNumber(i);
+        }
+
+        return sequenceIntegers;
     }
 }

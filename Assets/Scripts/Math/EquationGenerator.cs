@@ -1,17 +1,16 @@
 using UnityEngine;
 using System.Data;
-using TMPro;
 
 public class EquationGenerator : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public NumballGenerator numballGenerator;
-    public TextMeshPro equationText;
 
     string[] signs = { "+", "-", "*" };
     int equationLength = 0;
 
     int solution = 0;
+    string equation;
 
     // increase this to make equation require a higher solution
     int solutionRangeMultiplier = 1;
@@ -24,7 +23,7 @@ public class EquationGenerator : MonoBehaviour
         "N $ N $ N $ N $ N"
     };
 
-    void Start()
+    void Awake()
     {
         RefreshEquation();
     }
@@ -33,7 +32,7 @@ public class EquationGenerator : MonoBehaviour
     {
         // reset solution
         solution = 0;
-        string equation = "";
+        equation = "";
 
         while (solution > GetMaxSolution() || solution < GetMinSolution())
         {
@@ -41,9 +40,6 @@ public class EquationGenerator : MonoBehaviour
             equation = GenerateEquation();
             solution = SolveEquation(equation);
         }
-
-        // display equation
-        equationText.text = equation;
     }
 
     string GenerateEquation()
@@ -66,7 +62,7 @@ public class EquationGenerator : MonoBehaviour
             // insert signs
             else if (character == '$')
             {
-                equation += signs[Random.Range(0, signs.Length)];
+                equation += signs[UnityEngine.Random.Range(0, signs.Length)];
             }
 
             // insert unrecognized characters
@@ -109,7 +105,7 @@ public class EquationGenerator : MonoBehaviour
         return solution;
     }
 
-    public void IncreaseDifficulty()
+    public void IncreaseEquationDifficulty()
     {
         equationLength++;
         solutionRangeMultiplier += 1;
@@ -117,5 +113,10 @@ public class EquationGenerator : MonoBehaviour
         // clamp values
         equationLength = Mathf.Clamp(equationLength, 1, equationTemplates.Length - 1);
         RefreshEquation();
+    }
+
+    public string GetEquationString()
+    {
+        return equation;
     }
 }
