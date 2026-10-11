@@ -10,14 +10,23 @@ public class QuotaOrb : MonoBehaviour
     public float scaleUpTime = 0.125f;
     public float scaleDownTime = 1.0f;
     public float numberToScaleIncrease = 0.01f;      // how much to increase scale based on number fed
+    public float rotationSpeed = 0.125f;
 
     Vector3 originScale;
     Coroutine pulseRoutine;
+    Transform player;
 
     void Start()
     {
         // to return to after we eat Numballs
         originScale = transform.localScale;
+        player = FindAnyObjectByType<PlayerMovement>().transform;
+    }
+
+    void Update()
+    {
+        Quaternion targetRotation = Quaternion.LookRotation(player.position - transform.position);
+        transform.rotation = Quaternion.Lerp(transform.rotation, targetRotation, Time.deltaTime * rotationSpeed);
     }
 
     void OnTriggerEnter(Collider other)
@@ -27,7 +36,7 @@ public class QuotaOrb : MonoBehaviour
         if (numball != null)
         {
             // remove Numball
-            numball.Despawn();
+            numball.Absorb(transform);
 
             // feed Numball value to quota
             int number = numball.Number;

@@ -84,7 +84,7 @@ public class Numball : MonoBehaviour
     }
 
     // when Numball needs to get absorbed by something (like vacuum gun or places in the map)
-    public void Absorb(Transform destination, float duration)
+    public void Absorb(Transform destination, float duration = 1f)
     {
         Grabbable = false;
         SetPhysics(false);
