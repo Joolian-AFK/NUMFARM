@@ -1,10 +1,13 @@
 using System.Collections;
 using UnityEngine;
 
-public class GateButton : Interactable
+public class Button : Interactable
 {
     [Header("DEPENDENCIES")]
-    public Gate gate;
+    public Interactable connectedInteractable;
+
+    [Header("ATTRIBUTES")]
+    public float cooldown = 0.5f;
 
     [Header("ANIMATION")]
     public Transform button;
@@ -18,8 +21,9 @@ public class GateButton : Interactable
 
     Vector3 idlePosition;
     Coroutine buttonRoutine;
+    bool onCooldown = false;
 
-    public override void Start()
+    protected override void Start()
     {
         base.Start();
 
@@ -28,7 +32,10 @@ public class GateButton : Interactable
 
     public override void Interact()
     {
-        gate.Toggle();
+        if (onCooldown) return;
+        onCooldown = true;
+
+        connectedInteractable.Interact();
 
         particles.Emit(numberOfParticles);
 
@@ -63,6 +70,7 @@ public class GateButton : Interactable
 
         // end routine
         button.localPosition = idlePosition;
+        onCooldown = false;
         buttonRoutine = null;
     }
 }

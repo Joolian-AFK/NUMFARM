@@ -6,7 +6,7 @@ public class PlayerInteraction : MonoBehaviour
     [Header("DEPENDENCIES")]
     public PlayerInput input;
     public Transform interactionRaycastOrigin;
-    public LayerMask obstructionLayer;                  // where anything that obstructs view resides
+    public LayerMask obstructionLayer;                  // anything that obstructs view
 
     List<Interactable> interactablesInArea = new();     // interactables in the area of interaction
 
@@ -20,6 +20,7 @@ public class PlayerInteraction : MonoBehaviour
         {
             interactablesInArea.Add(interactable);
             interactable.Highlight(true);
+            if (!interactable.HasPlayerReference()) interactable.AssignPlayer(this);
         }
     }
 
@@ -43,7 +44,7 @@ public class PlayerInteraction : MonoBehaviour
         Interactable closestInteractable =
             GetClosestInteractable
             (
-                GetUnobstructedInteractables
+                GetValidInteractables
                 (
                     interactablesInArea
                 )
@@ -56,12 +57,15 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
-    public List<Interactable> GetUnobstructedInteractables(List<Interactable> interactables)
+    public List<Interactable> GetValidInteractables(List<Interactable> interactables)
     {
         List<Interactable> validInteractables = new();
 
         foreach (Interactable interactable in interactables)
         {
+            // first of all, does interactable allow interaction?
+            if (!interactable.IsInteractionAllowed()) continue;
+
             // raycast data
             Vector3 raycastDirection = interactable.interactionPoint.position - interactionRaycastOrigin.position;
             float distance = Vector3.Distance(interactable.interactionPoint.position, interactionRaycastOrigin.position);
@@ -97,6 +101,12 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         return closestInteractable;
+    }
+
+    // check if player contains interactable
+    public bool Contains(Interactable interactable)
+    {
+        return interactablesInArea.Contains(interactable);
     }
 
     // trigger interaction automatically based on input

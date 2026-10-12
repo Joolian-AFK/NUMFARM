@@ -1105,6 +1105,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Quota Orb
       objectReference: {fileID: 0}
+    - target: {fileID: 4434780443041605189, guid: 6c4a90a2e1e16c44c857a9b502edec34, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f929f247c18d491448ac79ecf70c7e9e, type: 2}
     - target: {fileID: 7272267403397844947, guid: 6c4a90a2e1e16c44c857a9b502edec34, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

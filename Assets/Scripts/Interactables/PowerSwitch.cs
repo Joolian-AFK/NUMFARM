@@ -7,7 +7,6 @@ public class PowerSwitch : Interactable
     public Clock clock;
 
     [Header("ATTRIBUTES")]
-    public bool interactable = true;
     public float animationSpeed = 5f;           // how quickly we move rotate from one position to another
 
     // switch lerps between two rotations
@@ -28,10 +27,7 @@ public class PowerSwitch : Interactable
 
     public override void Interact()
     {
-        if (interactable)
-        {
-            Trigger();
-        }
+        Trigger();
     }
 
     void Trigger()
@@ -45,10 +41,10 @@ public class PowerSwitch : Interactable
             clock.StartDay();
     }
 
-    void SetInteractable() { interactable = true; }
-    void SetNotInteractable() { interactable = false; }
-
     // daytime = not interactable; night time = interactable. 
     void OnEnable() { clock.DayStarted += SetNotInteractable; clock.NightStarted += SetInteractable; }
     void OnDisable() { clock.DayStarted -= SetNotInteractable; clock.NightStarted -= SetInteractable; }
+
+    void SetInteractable() { AllowInteraction(true); }
+    void SetNotInteractable() { AllowInteraction(false); }
 }

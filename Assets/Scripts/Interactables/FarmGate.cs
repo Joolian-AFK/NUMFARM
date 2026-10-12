@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class Gate : MonoBehaviour
+public class FarmGate : Interactable
 {
     [Header("DEPENDENCIES")]
     public Transform leftGate;
@@ -20,11 +20,17 @@ public class Gate : MonoBehaviour
     bool open = false;
     Coroutine gateRoutine;
 
-    void Start()
+    protected override void Start()
     {
         // get initial positions
         leftClosedPosition = leftGate.localPosition;
         rightClosedPosition = rightGate.localPosition;
+    }
+
+    // what happens when button interacts with us
+    public override void Interact()
+    {
+        Toggle();
     }
 
     public void Toggle()
