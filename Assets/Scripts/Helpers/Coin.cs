@@ -1,9 +1,14 @@
 using UnityEngine;
 
-public static class Coin
+public static class Chance
 {
-    public static bool Flip()
+    public static bool FlipCoin()
     {
-        return Random.value > 0.5f;
+        return Random.value < 0.5f;
+    }
+
+    public static bool Roll(float chance)
+    {
+        return Random.value < chance;
     }
 }

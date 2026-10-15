@@ -5,9 +5,11 @@ using UnityEngine.AI;
 public class CalculoidAnimator : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
+    public CalculoidAgent calculoid;
     public Animator animator;
     public Animator vacuumAnimator;         // to animate the vacuum gun of the Calculoid
     public NavMeshAgent agent;
+    public CalculoidFace face;              // control the Calculoid's face
 
     [Header("ATTRIBUTES")]
     public float animationDelay = 0.1f;     // feeding animator only some times
@@ -24,7 +26,7 @@ public class CalculoidAnimator : MonoBehaviour
         while (true)
         {
             // always feed how fast agent is going
-            float velocity = agent.velocity.magnitude / agent.speed;
+            float velocity = agent.velocity.magnitude / calculoid.normalSpeed;
             animator.SetFloat("Velocity", velocity);
 
             // now wait

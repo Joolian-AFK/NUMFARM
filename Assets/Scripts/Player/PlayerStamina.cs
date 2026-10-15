@@ -4,7 +4,6 @@ using UnityEngine;
 public class PlayerStamina : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
-    public PlayerVacuum vacuum;         // when using vacuum, we do not recover stamina
     PlayerMovement movement;            // to understand if we are running or not
 
     [Header("ATTRIBUTES")]
@@ -33,12 +32,6 @@ public class PlayerStamina : MonoBehaviour
         if (movement.Running)
         {
             Deplete();
-            return;
-        }
-
-        // when vacuum is being used, do not recover
-        else if (vacuum.InUse())
-        {
             return;
         }
 

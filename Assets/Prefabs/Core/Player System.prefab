@@ -1714,8 +1714,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
   vacuum: {fileID: 1565539195060072598}
   maxStamina: 100
-  recoverySpeed: 10
-  depletionSpeed: 25
+  recoverySpeed: 15
+  depletionSpeed: 20
   fatigueThreshold: 25
 --- !u!114 &4191112278368680329
 MonoBehaviour:

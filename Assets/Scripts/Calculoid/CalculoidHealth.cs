@@ -1,9 +1,11 @@
+using TMPro;
 using UnityEngine;
 
 public class CalculoidHealth : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public CalculoidAgent calculoid;
+    public TextMeshPro healthText;
 
     [Header("ATTRIBUTES")]
     public int maxHealth = 100;
@@ -12,6 +14,7 @@ public class CalculoidHealth : MonoBehaviour
     void Start()
     {
         health = maxHealth;
+        UpdateText();
     }
 
     public void LoseHealth(int amount)
@@ -22,5 +25,18 @@ public class CalculoidHealth : MonoBehaviour
             health = 0;
             calculoid.Crash();
         }
+
+        UpdateText();
+    }
+
+    public void SetHealth(int amount)
+    {
+        health = Mathf.Clamp(amount, 0, maxHealth);
+        UpdateText();
+    }
+
+    void UpdateText()
+    {
+        healthText.text = $"Health: {(int) health}";
     }
 }

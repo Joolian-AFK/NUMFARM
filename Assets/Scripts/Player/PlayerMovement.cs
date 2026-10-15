@@ -151,4 +151,6 @@ public class PlayerMovement : MonoBehaviour
             Running = false;
         }
     }
+
+    public Vector3 GetPosition() { return transform.position; }
 }

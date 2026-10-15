@@ -125,6 +125,6 @@ public class NumballGeneratorMovement : MonoBehaviour
         rotationSpeed = Random.Range(rotationSpeedRange.x, rotationSpeedRange.y);
 
         // flip direction at random
-        if (Coin.Flip()) rotationSpeed *= -1;            
+        if (Chance.FlipCoin()) rotationSpeed *= -1;
     }
 }

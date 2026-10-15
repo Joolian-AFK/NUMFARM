@@ -64,6 +64,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8038514595323793028}
   - component: {fileID: 8765328388723523561}
+  - component: {fileID: 884608719091607769}
   m_Layer: 0
   m_Name: Wall
   m_TagString: Untagged
@@ -111,6 +112,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 20, y: 20, z: 5}
   m_Center: {x: 0, y: 10, z: 0}
+--- !u!208 &884608719091607769
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1146192835851347795}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 10, y: 10, z: 2.5}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 10, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1 &4260702491215776705
 GameObject:
   m_ObjectHideFlags: 0
