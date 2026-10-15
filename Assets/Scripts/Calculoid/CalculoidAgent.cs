@@ -18,11 +18,18 @@ public class CalculoidAgent : MonoBehaviour
     public float runSpeed = 12.5f;                  // speed while using stamina to move
     public float speedToAcceleration = 1.5f;        // deriving acceleration of agent from any speed
 
-    [Header("ATTRIBUTES")]
-    public float chaseRetentionTime = 5.0f;         // how long Calculoid keeps chasing after losing sight of player
+    [Header("DURATIONS")]
+    public float chaseRetentionTime = 5.0f;                 // how long Calculoid keeps chasing after losing sight of player
+    public Vector2 crashDurationRange = new(2.0f, 3.0f);    // amount of time to crash and teleport away when health is depleted
+    public Vector2 runDurationRange = new(1.0f, 4.0f);      // how long Calculoid should run for
+
+    [Header("PATROLLING")]
     public float maxPatrolDistance = 50f;           // max distance to next patrol spot
     public float locationReachedThreshold = 1.0f;   // distance at which we switch to another patrol location
-    public float chanceToSwitchPatrol = 0.1f;       // chance to switch patrol location every patrol tick
+
+    [Header("CHANCES")]
+    public float chanceToRun = 0.1f;                // chance to run during chase per second
+    public float chanceToSwitchPatrol = 0.1f;       // chance to switch patrol location per second
 
     [Header("UPDATES")]
     public float patrolDelay = 0.2f;                // run patrol code every amount of seconds
@@ -30,9 +37,7 @@ public class CalculoidAgent : MonoBehaviour
 
     [Header("DAMAGE")]
     public int touchDamage = 50;                    // damage when touching player
-    public float numballToStunMult = 0.025f;        // multiply numball value by this number to get the stun time
-
-    public Vector2 crashDurationRange = new(2.0f, 3.0f);        // amount of time to crash and teleport away when health is depleted
+    public float numballToStunMult = 0.025f;        // multiply numball value by this number to get the stun time    
 
     Coroutine stunRoutine;
     float stunTimer = 0f;                           // track length of stun
@@ -41,12 +46,15 @@ public class CalculoidAgent : MonoBehaviour
 
     float chaseRetentionTimer;
 
+    Coroutine runRoutine;
+
     // any events related to the Calculoid
     public event System.Action Stunned;
     public event System.Action RecoveredFromStun;
     public event System.Action StartedPatrol;
     public event System.Action StartedChase;
     public event System.Action Crashed;
+    public event System.Action RecoveredFromCrash;
 
     // main behaviors
     enum Behavior 
@@ -131,9 +139,9 @@ public class CalculoidAgent : MonoBehaviour
 
     IEnumerator PatrolRoutine()
     {
+        // prepare patrol routine
         WaitForSeconds patrolWait = new(patrolDelay);
         SetMovementMode(MovementMode.Walk);
-        patrolDestination = GetNearbyPosition(transform.position, maxPatrolDistance);
         stare.isStaring = false;
         StartedPatrol?.Invoke();
 
@@ -150,7 +158,8 @@ public class CalculoidAgent : MonoBehaviour
                     // if we have reached patrol destination, roll dice to move to next spot
                     if (agent.remainingDistance < locationReachedThreshold)
                     {
-                        if (Chance.Roll(chanceToSwitchPatrol))
+                        float chance = chanceToSwitchPatrol * patrolDelay;
+                        if (Chance.Roll(chance))
                             patrolDestination = GetNearbyPosition(transform.position, maxPatrolDistance);
                     }
 
@@ -171,8 +180,10 @@ public class CalculoidAgent : MonoBehaviour
     // chasing the player
     IEnumerator ChaseRoutine()
     {
+        // prepare chase routine
         WaitForSeconds chaseWait = new(chaseDelay);
         chaseRetentionTimer = chaseRetentionTime;
+        SetMovementMode(MovementMode.Walk);
         stare.isStaring = true;
         StartedChase?.Invoke();
 
@@ -181,11 +192,17 @@ public class CalculoidAgent : MonoBehaviour
             // do nothing while stunned
             while (IsStunned()) yield return null;
 
-            // decide our movement mode
-            if (!stamina.IsFatigued() && DecideToRun()) 
-                SetMovementMode(MovementMode.Run);
-            else 
-                SetMovementMode(MovementMode.Walk);
+            // chance to run
+            if (!IsRunning() && !stamina.IsFatigued() &&  RollToRun())
+            {
+                StartRunning();
+            }
+
+            // when to stop running prematurely
+            if (IsRunning() && stamina.IsFatigued())
+            {
+                StopRunning();
+            }
 
             // go to nearest point on NavMesh to the player
             if (NavMesh.SamplePosition(Camera.main.transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
@@ -204,11 +221,17 @@ public class CalculoidAgent : MonoBehaviour
             else
             {
                 chaseRetentionTimer -= chaseDelay;
-                if (chaseRetentionTimer <= 0f) SetBehavior(Behavior.Patrol);
+                if (chaseRetentionTimer <= 0f) StopChaseToPatrol();
             }
 
             yield return chaseWait;
         }
+    }
+
+    void StopChaseToPatrol()
+    {
+        StopRunning();
+        SetBehavior(Behavior.Patrol);
     }
 
     void SetMovementMode(MovementMode newMode)
@@ -237,6 +260,38 @@ public class CalculoidAgent : MonoBehaviour
         agent.acceleration = agent.speed * speedToAcceleration;
     }
 
+    bool RollToRun()
+    {
+        float chance = chanceToRun * chaseDelay;
+        return Chance.Roll(chance);
+    }
+
+    void StartRunning()
+    {
+        if (runRoutine != null) StopCoroutine(runRoutine);
+        runRoutine = StartCoroutine(RunRoutine());
+    }
+
+    void StopRunning()
+    {
+        if (runRoutine != null) StopCoroutine(runRoutine);
+        SetMovementMode(MovementMode.Walk);
+    }
+
+    IEnumerator RunRoutine()
+    {
+        // set run
+        SetMovementMode(MovementMode.Run);
+
+        // random run duration
+        float runDuration = Random.Range(runDurationRange.x, runDurationRange.y);
+        yield return new WaitForSeconds(runDuration);
+
+        // stop running
+        runRoutine = null;
+        SetMovementMode(MovementMode.Walk);
+    }
+
     // called when Calculoid loses all of its health
     public void Crash()
     {
@@ -258,6 +313,8 @@ public class CalculoidAgent : MonoBehaviour
         // resume our behavior
         health.SetHealth(health.maxHealth);
         SetBehavior(Behavior.Patrol);
+        agent.isStopped = false;
+        RecoveredFromCrash?.Invoke();
     }
 
     public void Attack(PlayerHealth player)
@@ -308,7 +365,6 @@ public class CalculoidAgent : MonoBehaviour
         // end routine
         stunTimer = 0f;
         stunRoutine = null;
-
     }
 
     Vector3 GetNearbyPosition(Vector3 origin, float maxDistance)
@@ -331,27 +387,27 @@ public class CalculoidAgent : MonoBehaviour
         return transform.position;
     }
 
-    // decide whether or not we should run
-    bool DecideToRun()
-    {
-        float score = 0f;
-        float threshold = 2f;
+    //// decide whether or not we should run
+    //bool DecideToRun()
+    //{
+    //    float score = 0f;
+    //    float threshold = 2f;
 
-        // our stamina is high
-        if (stamina.IsAboveHalf())
-            score += 1;
+    //    // our stamina is high
+    //    if (stamina.IsAboveHalf())
+    //        score += 1;
 
-        // we see the player
-        if (vision.IsPlayerSeen)
-            score += 1;
+    //    // we see the player
+    //    if (vision.IsPlayerSeen)
+    //        score += 1;
 
-        // player has their back turned
-        if (vision.IsPlayerFacingAway())
-            score += 1;
+    //    // player has their back turned
+    //    if (vision.IsPlayerFacingAway())
+    //        score += 1;
 
-        // finally determine if our score was enough to decide to run
-        return score >= threshold;
-    }
+    //    // finally determine if our score was enough to decide to run
+    //    return score >= threshold;
+    //}
 
     bool CanResumeMovement()
     {

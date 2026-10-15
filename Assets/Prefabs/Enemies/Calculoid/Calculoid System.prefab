@@ -18831,17 +18831,19 @@ MonoBehaviour:
   stare: {fileID: 232998859913098398}
   normalSpeed: 10
   vacuumSpeed: 7.5
-  runSpeed: 15
+  runSpeed: 20
   speedToAcceleration: 1.5
   chaseRetentionTime: 5
+  crashDurationRange: {x: 2, y: 3}
+  runDurationRange: {x: 1, y: 4}
   maxPatrolDistance: 50
   locationReachedThreshold: 1
+  chanceToRun: 0.1
   chanceToSwitchPatrol: 10
   patrolDelay: 0.2
   chaseDelay: 0.125
   touchDamage: 50
   numballToStunMult: 0.05
-  crashDurationRange: {x: 2, y: 3}
 --- !u!114 &7545004067212527867
 MonoBehaviour:
   m_ObjectHideFlags: 0
