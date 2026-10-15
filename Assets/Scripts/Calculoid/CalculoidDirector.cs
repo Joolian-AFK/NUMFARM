@@ -6,9 +6,9 @@ public class CalculoidDirector : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public CalculoidAgent calculoid;            // to direct the Calculoid somewhere
-    public NumballGenerator[] allGenerators;    // aware of all generators in the map
     public Transform farm;                      // aware of where the Numfarm is
     PlayerMovement player;                      // aware of where player is
+    NumballGenerator[] allGenerators;           // aware of all generators in the map
 
     [Header("ATTRIBUTES")]
     public Vector2 hintDelayRange = new(15f, 30f);      // how long it takes for each hint given to the Calculoid
@@ -19,6 +19,7 @@ public class CalculoidDirector : MonoBehaviour
     {
         // grab references
         player = FindAnyObjectByType<PlayerMovement>();
+        allGenerators = FindObjectsByType<NumballGenerator>(FindObjectsSortMode.None);
 
         StartCoroutine(PatrolHintRoutine());
     }

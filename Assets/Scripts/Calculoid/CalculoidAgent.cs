@@ -41,6 +41,13 @@ public class CalculoidAgent : MonoBehaviour
 
     float chaseRetentionTimer;
 
+    // any events related to the Calculoid
+    public event System.Action Stunned;
+    public event System.Action RecoveredFromStun;
+    public event System.Action StartedPatrol;
+    public event System.Action StartedChase;
+    public event System.Action Crashed;
+
     // main behaviors
     enum Behavior 
     { 
@@ -128,6 +135,7 @@ public class CalculoidAgent : MonoBehaviour
         SetMovementMode(MovementMode.Walk);
         patrolDestination = GetNearbyPosition(transform.position, maxPatrolDistance);
         stare.isStaring = false;
+        StartedPatrol?.Invoke();
 
         while (true)
         {
@@ -166,8 +174,9 @@ public class CalculoidAgent : MonoBehaviour
         WaitForSeconds chaseWait = new(chaseDelay);
         chaseRetentionTimer = chaseRetentionTime;
         stare.isStaring = true;
+        StartedChase?.Invoke();
 
-        while(true)
+        while (true)
         {
             // do nothing while stunned
             while (IsStunned()) yield return null;
@@ -240,6 +249,7 @@ public class CalculoidAgent : MonoBehaviour
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
         stare.isStaring = false;
+        Crashed?.Invoke();
 
         yield return new WaitForSeconds(Random.Range(crashDurationRange.x, crashDurationRange.y));
 
@@ -275,7 +285,7 @@ public class CalculoidAgent : MonoBehaviour
         stunTimer += duration;
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
-        animator.SetStun(true);
+        Stunned?.Invoke();
 
         // recover from stun
         if (stunRoutine == null)
@@ -293,11 +303,12 @@ public class CalculoidAgent : MonoBehaviour
 
         // remove stun
         if (CanResumeMovement()) agent.isStopped = false;
-        animator.SetStun(false);
+        RecoveredFromStun?.Invoke();
 
         // end routine
         stunTimer = 0f;
         stunRoutine = null;
+
     }
 
     Vector3 GetNearbyPosition(Vector3 origin, float maxDistance)

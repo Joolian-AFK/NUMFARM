@@ -34,13 +34,51 @@ public class CalculoidAnimator : MonoBehaviour
         }
     }
 
+    public void PlayChase()
+    {
+        face.SetText(face.chaseFace);
+    }
+
+    public void PlayPatrol()
+    {
+        face.SetText(face.patrolFace);
+    }
+
     public void PlayAttack()
     {
         animator.SetTrigger("Attack");
     }
 
-    public void SetStun(bool stun)
+    public void PlayStun()
     {
-        animator.SetBool("Stun", stun);
+        animator.SetBool("Stun", true);
+
+        // update face
+        face.SetText(face.stunnedFace);
+    }
+
+    public void StopStun()
+    {
+        animator.SetBool("Stun", false);
+
+        // update face
+        if (calculoid.IsChasing()) face.SetText(face.chaseFace);
+        if (calculoid.IsPatrolling()) face.SetText(face.patrolFace);
+    }
+
+    void OnEnable()
+    {
+        calculoid.StartedChase += PlayChase;
+        calculoid.StartedPatrol += PlayPatrol;
+        calculoid.Stunned += PlayStun;
+        calculoid.RecoveredFromStun += StopStun;
+    }
+
+    void OnDisable()
+    {
+        calculoid.StartedChase -= PlayChase;
+        calculoid.StartedPatrol -= PlayPatrol;
+        calculoid.Stunned -= PlayStun;
+        calculoid.RecoveredFromStun -= StopStun;
     }
 }
