@@ -24,17 +24,17 @@ public class PlayerVacuum : MonoBehaviour
     public LayerMask obstructionLayer;          // to check if numball is obstructed by terrain or walls
 
     [Header("ATTRIBUTES")]
-    public float vacuumDistance = 5f;           // distance of vacuum raycast
-    public float vacuumSpread = 0.1f;           // vacuum will cover this spread
-    public float ejectForce = 10f;              // how fast the ball is shot out
+    public float vacuumDistance = 10f;          // distance of vacuum raycast
+    public float vacuumSpread = 0.125f;         // vacuum will cover this spread
+    public float ejectForce = 25f;              // how fast the ball is shot out
     public float verticalForce = 2.5f;          // add a slight vertical arc to the ball's movement
 
     [Header("ANIMATION")]
-    public float handAdjustSpeed = 25f;         // how fast the vacuum follows the hand when not used
+    public float handAdjustSpeed = 30f;         // how fast the vacuum follows the hand when not used
     public float vacuumAdjustSpeed = 15f;       // how fast the vacuum adjusts to vacuum position
-    public float aimAdjustSpeed = 25f;          // how fast the vacuum adjusts into aiming position
+    public float aimAdjustSpeed = 30f;          // how fast the vacuum adjusts into aiming position
     public float absorbAnimationDuration;       // how much time for Numball to get absorbed
-    public int numShotParticles = 5;            // number of particles emitted for each shot
+    public int numShotParticles = 6;            // number of particles emitted for each shot
 
     // -------------------
 

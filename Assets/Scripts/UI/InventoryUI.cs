@@ -59,7 +59,6 @@ public class InventoryUI : MonoBehaviour
     {
         if (open)
         {
-            Refresh();
             Open();
         }
 
@@ -74,6 +73,7 @@ public class InventoryUI : MonoBehaviour
 
         // reset scroll of inventory any time we open it
         firstVisibleIndex = 0;
+        Refresh();
 
         // show inventory
         ScaleTo(Vector3.one, openingDuration);

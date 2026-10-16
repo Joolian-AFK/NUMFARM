@@ -8,15 +8,18 @@ public class PlayerStamina : MonoBehaviour
 
     [Header("ATTRIBUTES")]
     public float maxStamina = 100f;
-    public float recoverySpeed = 5f;
-    public float depletionSpeed = 10f;
-    public float fatigueThreshold = 25f;    // player needs to recover this amount of stamina to remove fatigue
+    public float cooldownBeforeRecovery = 2.0f;     // after running, we wait this amount of seconds before recovering stamina
+    public float recoverySpeed = 40f;
+    public float depletionSpeed = 20f;              
+    public float fatigueThreshold = 50f;            // player needs to recover this amount of stamina to remove fatigue
 
     public float Stamina { get; private set; }
     public bool Fatigued { get; private set; } = false;    // when player is recovering from fatigue
 
     public event Action StaminaDepleted;        // called when stamina is depleted
     public event Action FatigueHealed;          // called when fatigue ends
+
+    float cooldownTimer = 0f;
 
     void Start()
     {
@@ -32,14 +35,18 @@ public class PlayerStamina : MonoBehaviour
         if (movement.Running)
         {
             Deplete();
-            return;
+            cooldownTimer = 0f;     // set cooldown automatically
         }
 
         // recover stamina
         else
         {
-            Recover();
-            return;
+            // increment cooldown
+            if (cooldownTimer < cooldownBeforeRecovery) 
+                cooldownTimer += Time.deltaTime;
+
+            // once cooldown is over, recover stamina instead
+            else Recover();
         }
     }
 

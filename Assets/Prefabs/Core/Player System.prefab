@@ -251,7 +251,7 @@ Transform:
   m_GameObject: {fileID: 844282095637569128}
   serializedVersion: 2
   m_LocalRotation: {x: 0.13052616, y: -0, z: -0, w: 0.9914449}
-  m_LocalPosition: {x: 0, y: -0.25, z: 0.25}
+  m_LocalPosition: {x: 0, y: -0.25, z: 0.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1392,7 +1392,7 @@ Transform:
   m_GameObject: {fileID: 1675480319386823465}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.03125, z: -0.03125}
+  m_LocalPosition: {x: 0, y: 0.03125, z: 0.46875}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1680,8 +1680,8 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 1
-  speed: 10
-  runSpeed: 15
+  speed: 8.75
+  runSpeed: 17.5
   vacuumSpeed: 7.5
   acceleration: 25
   jumpHeight: 5
@@ -1712,9 +1712,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1ab6a9600ba2294ea8430dbb7367da4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
-  vacuum: {fileID: 1565539195060072598}
   maxStamina: 100
-  recoverySpeed: 15
+  cooldownBeforeRecovery: 1.5
+  recoverySpeed: 50
   depletionSpeed: 20
   fatigueThreshold: 25
 --- !u!114 &4191112278368680329
@@ -12676,11 +12676,11 @@ MonoBehaviour:
     m_Bits: 1
   vacuumDistance: 10
   vacuumSpread: 0.125
-  ejectForce: 20
+  ejectForce: 25
   verticalForce: 2.5
-  handAdjustSpeed: 25
+  handAdjustSpeed: 30
   vacuumAdjustSpeed: 15
-  aimAdjustSpeed: 25
+  aimAdjustSpeed: 30
   absorbAnimationDuration: 0.5
   numShotParticles: 6
 --- !u!1 &8803202453987767091
@@ -12798,7 +12798,7 @@ Transform:
   m_GameObject: {fileID: 8970062835026387016}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.875}
+  m_LocalPosition: {x: 0, y: 0, z: 1.375}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -12835,7 +12835,7 @@ Transform:
   m_GameObject: {fileID: 9124541825994076926}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.375}
+  m_LocalPosition: {x: 0, y: 0, z: 0.875}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
