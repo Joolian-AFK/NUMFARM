@@ -11,4 +11,14 @@ public static class Chance
     {
         return Random.value < chance;
     }
+
+    public static float RandomInRange(Vector2 range)
+    {
+        return Random.Range(range.x, range.y);
+    }
+
+    public static int RandomInRange(Vector2Int range)
+    {
+        return Random.Range(range.x, range.y + 1);
+    }
 }
