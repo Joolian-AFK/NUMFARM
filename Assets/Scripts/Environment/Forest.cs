@@ -24,12 +24,12 @@ public class Forest : MonoBehaviour
             currentNumber++;
 
             // randomize location of tree
-            Vector3 treeLocation = transform.position + Random.insideUnitSphere * forestSize;
-            treeLocation.y = transform.position.y;
+            Vector3 location = transform.position + Random.insideUnitSphere * forestSize;
+            location.y = transform.position.y;
 
             // instantiate tree
             GameObject treeObject = (GameObject) PrefabUtility.InstantiatePrefab(treePrefab, treeParent);
-            treeObject.transform.position = treeLocation;
+            treeObject.transform.position = location;
 
             treeObject.GetComponent<ForestTree>().RandomizeParameters();
         }
