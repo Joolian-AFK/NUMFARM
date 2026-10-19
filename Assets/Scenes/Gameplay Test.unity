@@ -67680,13 +67680,9 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 0}
-    - target: {fileID: 1723798634174964245, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1723798634174964245, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 10
+    - target: {fileID: 1826774529386054867, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2550059825178854590, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
       propertyPath: m_LocalPosition.x
@@ -67728,33 +67724,25 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4414523984551478032, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
-      propertyPath: scaleRange.x
+    - target: {fileID: 3728404093751045348, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
+      propertyPath: dayDuration
+      value: 600
+      objectReference: {fileID: 0}
+    - target: {fileID: 4028059913874856476, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
+      propertyPath: m_IsActive
       value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4414523984551478032, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
-      propertyPath: scaleRange.y
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 4414523984551478032, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
-      propertyPath: numberRange.y
-      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 5011463752448658222, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 1859132378}
-    - target: {fileID: 6178266822426092818, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
-      propertyPath: m_NavMeshData
-      value: 
-      objectReference: {fileID: 23800000, guid: 3b8f9f3ed8e20d441ad6e7f3eb166191, type: 2}
     - target: {fileID: 6941790367119306898, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 9639519}
     - target: {fileID: 6941790367119306898, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
       propertyPath: m_VersionIndex
-      value: 1123
+      value: 1129
       objectReference: {fileID: 0}
     - target: {fileID: 7320260375238660777, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
       propertyPath: m_Mesh
@@ -67762,7 +67750,7 @@ PrefabInstance:
       objectReference: {fileID: 1859132378}
     - target: {fileID: 7320260375238660777, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
       propertyPath: m_VersionIndex
-      value: 1192
+      value: 1198
       objectReference: {fileID: 0}
     - target: {fileID: 7601898532184587625, guid: 7313010fe07806145b3b6c83e8960dae, type: 3}
       propertyPath: m_Mesh

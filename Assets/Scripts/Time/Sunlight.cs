@@ -13,7 +13,6 @@ public class Sunlight : MonoBehaviour
     void Update()
     {
         RotateSun();
-
         FadeLight();
     }
 
@@ -37,6 +36,5 @@ public class Sunlight : MonoBehaviour
         RenderSettings.ambientIntensity = lightIntensity;
         RenderSettings.reflectionIntensity = lightIntensity;
         sunlight.intensity = lightIntensity * maxSunlightIntensity;
-
     }
 }
