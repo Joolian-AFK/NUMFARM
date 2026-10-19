@@ -37,8 +37,8 @@ public class City : MonoBehaviour
         {
             for (int x = 0; x < size.x; x++)
             {
-                CityBlockType[] types = (CityBlockType[])System.Enum.GetValues(typeof(CityBlockType));
-                CityBlockType randomType = types[Random.Range(0, types.Length)];
+                Type[] types = (Type[])System.Enum.GetValues(typeof(Type));
+                Type randomType = types[Random.Range(0, types.Length)];
 
                 CityBlock cityBlock = new() { type = randomType };
                 cityGrid[y, x] = cityBlock;
@@ -55,19 +55,28 @@ public class City : MonoBehaviour
 
                 switch(cityGrid[y, x].type)
                 {
-                    case CityBlockType.Road:
+                    case Type.Empty:
+                        cityBlockObject = (GameObject)PrefabUtility.InstantiatePrefab(roadPrefab, cityParent);
+                        cityBlockObject.transform.position = worldSpaceLocation;
+                        cityBlockObject.GetComponent<CityRoad>().Initialize();
+                        break;
+
+                    case Type.Road:
                         cityBlockObject = (GameObject) PrefabUtility.InstantiatePrefab(roadPrefab, cityParent);
                         cityBlockObject.transform.position = worldSpaceLocation;
+                        cityBlockObject.GetComponent<CityRoad>().Initialize();
                         break;
 
-                    case CityBlockType.House:
+                    case Type.House:
                         cityBlockObject = (GameObject)PrefabUtility.InstantiatePrefab(housePrefab, cityParent);
                         cityBlockObject.transform.position = worldSpaceLocation;
+                        cityBlockObject.GetComponent<CityHouse>().Initialize();
                         break;
 
-                    case CityBlockType.Skyscraper:
+                    case Type.Skyscraper:
                         cityBlockObject = (GameObject)PrefabUtility.InstantiatePrefab(skyscraperPrefab, cityParent);
                         cityBlockObject.transform.position = worldSpaceLocation;
+                        cityBlockObject.GetComponent<CitySkyscraper>().Initialize();
                         break;
                 }
             }

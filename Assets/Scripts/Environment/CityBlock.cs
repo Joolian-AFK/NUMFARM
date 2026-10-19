@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class CityBlock
 {
-    public enum CityBlockType
+    public enum Type
     {
         Empty,
         Road,
@@ -10,5 +10,5 @@ public class CityBlock
         Skyscraper        
     }
 
-    public CityBlockType type;
+    public Type type;
 }

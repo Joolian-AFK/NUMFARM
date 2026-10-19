@@ -11,7 +11,7 @@ public class NumballManager : MonoBehaviour
     public Vector2Int numberRange = new(1, 100);   // range from minimum to maximum numball value
 
     // minimum and maximum Numball attributes based on value
-    public Vector2 scaleRange = new(0.5f, 2.5f);
+    public Vector2 scaleRange = new(1.0f, 5.0f);
     public Vector2 weightRange = new(0f, 1f);
 
     // pooling
