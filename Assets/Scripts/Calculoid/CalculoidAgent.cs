@@ -11,6 +11,7 @@ public class CalculoidAgent : MonoBehaviour
     public CalculoidVision vision;
     public CalculoidStamina stamina;
     public CalculoidStare stare;
+    public CalculoidTeleport teleport;
 
     [Header("SPEEDS")]
     public float normalSpeed = 7.5f;                // speed while walking without consuming stamina
@@ -53,6 +54,10 @@ public class CalculoidAgent : MonoBehaviour
     public event System.Action RecoveredFromStun;
     public event System.Action StartedPatrol;
     public event System.Action StartedChase;
+    public event System.Action StartedRun;
+    public event System.Action StoppedRun;
+    public event System.Action StartedTeleport;
+    public event System.Action EndedTeleport;
     public event System.Action Crashed;
     public event System.Action RecoveredFromCrash;
 
@@ -80,18 +85,18 @@ public class CalculoidAgent : MonoBehaviour
         Vacuum,             // vacuum Numballs shot by the player
         Shoot,              // shoot Numballs at the player, consumes stamina
         Flash,              // blind the player if they are looking in our direction
-        Teleport,           // glitch out and teleport closer to the player repeatedly
-        Lunge,              // use the glitched arm to lunge from afar, consumes stamina
-        Attack              // reached the player, so attack them with an animation
+        Teleport           // glitch out and teleport closer to the player repeatedly
+        //Lunge,              // use the glitched arm to lunge from afar, consumes stamina
+        //Attack              // reached the player, so attack them with an animation
     }
 
     // how are we moving? Used to determine how fast Calculoid should go
-    enum MovementMode
+    public enum MovementMode
     {
         Walk,
         Run,
-        Vacuum,
-        Teleport
+        Still,
+        Vacuum
     }
 
     Behavior behavior = Behavior.Inactive;
@@ -234,10 +239,16 @@ public class CalculoidAgent : MonoBehaviour
         SetBehavior(Behavior.Patrol);
     }
 
-    void SetMovementMode(MovementMode newMode)
+    public void SetMovementMode(MovementMode newMode)
     {
         // same mode, no need to set anything
         if (movement == newMode) return;
+
+        // clean up previous movement
+        if (movement == MovementMode.Still)
+        {
+            agent.isStopped = false;
+        }
 
         // set new mode and attributes associated with it
         movement = newMode;
@@ -253,6 +264,12 @@ public class CalculoidAgent : MonoBehaviour
 
             case MovementMode.Vacuum:
                 agent.speed = vacuumSpeed;
+                break;
+
+            case MovementMode.Still:
+                agent.velocity = Vector3.zero;
+                agent.speed = 0f;
+                agent.isStopped = true;
                 break;
         }
 
@@ -387,28 +404,6 @@ public class CalculoidAgent : MonoBehaviour
         return transform.position;
     }
 
-    //// decide whether or not we should run
-    //bool DecideToRun()
-    //{
-    //    float score = 0f;
-    //    float threshold = 2f;
-
-    //    // our stamina is high
-    //    if (stamina.IsAboveHalf())
-    //        score += 1;
-
-    //    // we see the player
-    //    if (vision.IsPlayerSeen)
-    //        score += 1;
-
-    //    // player has their back turned
-    //    if (vision.IsPlayerFacingAway())
-    //        score += 1;
-
-    //    // finally determine if our score was enough to decide to run
-    //    return score >= threshold;
-    //}
-
     bool CanResumeMovement()
     {
         return behavior != Behavior.Crash;
@@ -437,5 +432,10 @@ public class CalculoidAgent : MonoBehaviour
     public bool IsRunning()
     {
         return movement == MovementMode.Run;
+    }
+
+    public bool CanTeleport()
+    {
+        return true;
     }
 }
