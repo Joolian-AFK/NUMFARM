@@ -1715,7 +1715,7 @@ MonoBehaviour:
   maxStamina: 100
   cooldownBeforeRecovery: 1.5
   recoverySpeed: 50
-  depletionSpeed: 20
+  depletionSpeed: 10
   fatigueThreshold: 25
 --- !u!114 &4191112278368680329
 MonoBehaviour:

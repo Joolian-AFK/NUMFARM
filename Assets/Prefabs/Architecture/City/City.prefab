@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1531814720289832053}
   m_Layer: 0
-  m_Name: Generators
+  m_Name: Numball Generators
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

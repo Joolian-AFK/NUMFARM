@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 
-using System.Drawing;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,9 +10,10 @@ public class Maze : MonoBehaviour
     public Transform mazeParent;
 
     [Header("ATTRIBUTES")]
-    public int numberOfPaths = 4;
-    public float tileSize = 2.5f;
-    public Vector2Int mazeSize = new(21, 21);
+    public int numberOfPaths = 3;                   // number of pathfinders that will dig through the maze to create it
+    public Vector2Int stepDistances = new(2, 4);    // how far the pathfinder can travel each step, leads to longer corridors
+    public float tileSize = 2.5f;                   // tile size in world space
+    public Vector2Int mazeSize = new(25, 25);       // size of grid
     
     bool[,] pathGrid;
     Vector2Int mazeCenter;
@@ -29,7 +29,16 @@ public class Maze : MonoBehaviour
         // clear previous maze
         ClearMaze();
 
-        for (int i = 0; i < numberOfPaths; i++)
+        // mark paths versus walls
+        MarkPaths();
+
+        // now generate the walls
+        GenerateWalls();
+    }
+
+    void MarkPaths()
+    {
+        for (int path = 0; path < numberOfPaths; path++)
         {
             // prepare for pathfinder movement through grid
             pathfinderPosition = mazeCenter;
@@ -38,27 +47,32 @@ public class Maze : MonoBehaviour
 
             while (!exitFound)
             {
-                // pathfinder moves in a random direction
-                int direction = Random.Range(0, 4);
-                Debug.Log("DIRECTION: = " + direction);
-                switch(direction)
+                // pathfinder moves in a random direction for an amount of steps
+                int direction = Random.Range(0, 4);                 // direction (up, down, left, right)
+                int steps = Chance.RandomInRange(stepDistances);    // distance in tiles
+
+                for (int step = 0; step < steps; step++)
                 {
-                    case 0: pathfinderPosition.x++; break;      // right
-                    case 1: pathfinderPosition.x--; break;      // left
-                    case 2: pathfinderPosition.y++; break;      // up
-                    case 3: pathfinderPosition.y--; break;      // down
+                    switch (direction)
+                    {
+                        case 0: pathfinderPosition.x++; break;      // right
+                        case 1: pathfinderPosition.x--; break;      // left
+                        case 2: pathfinderPosition.y++; break;      // up
+                        case 3: pathfinderPosition.y--; break;      // down
+                    }
+
+                    // mark this tile as a path
+                    pathGrid[pathfinderPosition.y, pathfinderPosition.x] = true;
+
+                    // found an exit, so end loop
+                    if (HasFoundExit(pathfinderPosition))
+                    {
+                        exitFound = true;
+                        step = steps;
+                    }
                 }
-
-                // mark this tile as a path
-                pathGrid[pathfinderPosition.y, pathfinderPosition.x] = true;
-
-                // found an exit, so end loop
-                exitFound = HasFoundExit(pathfinderPosition);
             }
         }
-
-        // now generate the walls
-        GenerateWalls();
     }
 
     [ContextMenu("Generate Walls Only")]
@@ -73,8 +87,7 @@ public class Maze : MonoBehaviour
                 {
                     GameObject mazeWall = (GameObject) PrefabUtility.InstantiatePrefab(wallPrefab, mazeParent);
                     mazeWall.transform.position = GridToWorld(x, y);
-                    Debug.Log(GridToWorld(x, y));
-    }
+                }
             }
         }
     }

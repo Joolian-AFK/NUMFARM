@@ -9,7 +9,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ce3fa58db2613e547b5e4de437fe16ee, type: 3}
+  m_Script: {fileID: 11500000, guid: 5c00f6970cdcb164ca57b4f1b6ff2e3c, type: 3}
   m_Name: Fibonacci
-  m_EditorClassIdentifier: Assembly-CSharp::CustomSequence
-  sequence: 0100000001000000020000000300000005000000080000000d0000001500000022000000370000005900000090000000e90000007901000062020000db030000
+  m_EditorClassIdentifier: Assembly-CSharp::FibonacciSequence
+  firstNumber: 1
+  secondNumber: 1

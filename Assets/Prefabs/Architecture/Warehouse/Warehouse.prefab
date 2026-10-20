@@ -3240,7 +3240,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 132516813740178610, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_Name
-      value: 4 Numball Generator
+      value: Exponential 2 Numball Generator
       objectReference: {fileID: 0}
     - target: {fileID: 313529884280810409, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_VersionIndex
@@ -3257,7 +3257,7 @@ PrefabInstance:
     - target: {fileID: 2763378859368302396, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: sequence
       value: 
-      objectReference: {fileID: 11400000, guid: c279a36689fbdf54dac70a83f6ca13b1, type: 2}
+      objectReference: {fileID: 11400000, guid: 1a219a9c878a9e94c97ae47240edc2a6, type: 2}
     - target: {fileID: 4583330428442023258, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_VersionIndex
       value: 782
@@ -3530,7 +3530,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 132516813740178610, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_Name
-      value: 8 Numball Generator
+      value: Exponential 3 Numball Generator
       objectReference: {fileID: 0}
     - target: {fileID: 313529884280810409, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_VersionIndex
@@ -3547,7 +3547,7 @@ PrefabInstance:
     - target: {fileID: 2763378859368302396, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: sequence
       value: 
-      objectReference: {fileID: 11400000, guid: 1d3aee335499e6e47bf83d649fdbccf5, type: 2}
+      objectReference: {fileID: 11400000, guid: 4883e9e9d632baf418fcf2703337a72e, type: 2}
     - target: {fileID: 4583330428442023258, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_VersionIndex
       value: 782
@@ -3730,7 +3730,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 132516813740178610, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_Name
-      value: 8 Numball Generator
+      value: Exponential 3 Numball Generator
       objectReference: {fileID: 0}
     - target: {fileID: 313529884280810409, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_VersionIndex
@@ -3747,7 +3747,7 @@ PrefabInstance:
     - target: {fileID: 2763378859368302396, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: sequence
       value: 
-      objectReference: {fileID: 11400000, guid: 1d3aee335499e6e47bf83d649fdbccf5, type: 2}
+      objectReference: {fileID: 11400000, guid: 4883e9e9d632baf418fcf2703337a72e, type: 2}
     - target: {fileID: 4583330428442023258, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_VersionIndex
       value: 782
@@ -4204,7 +4204,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 132516813740178610, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_Name
-      value: 4 Numball Generator
+      value: Exponential 2 Numball Generator
       objectReference: {fileID: 0}
     - target: {fileID: 313529884280810409, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_VersionIndex
@@ -4221,7 +4221,7 @@ PrefabInstance:
     - target: {fileID: 2763378859368302396, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: sequence
       value: 
-      objectReference: {fileID: 11400000, guid: c279a36689fbdf54dac70a83f6ca13b1, type: 2}
+      objectReference: {fileID: 11400000, guid: 1a219a9c878a9e94c97ae47240edc2a6, type: 2}
     - target: {fileID: 4583330428442023258, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_VersionIndex
       value: 782
