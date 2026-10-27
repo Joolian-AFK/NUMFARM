@@ -478,9 +478,9 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.6666667
+  m_VoxelSize: 0.5833333
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 3b8f9f3ed8e20d441ad6e7f3eb166191, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 4f820dca5a632d242b20c7ea9a74c0d4, type: 2}
   m_BuildHeightMesh: 1
 --- !u!1 &1352321266433713007
 GameObject:
@@ -2126,11 +2126,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4237017322567823777, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
       propertyPath: m_VersionIndex
-      value: 1195
+      value: 1210
       objectReference: {fileID: 0}
     - target: {fileID: 4543027323179160474, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
       propertyPath: m_VersionIndex
-      value: 1126
+      value: 1141
       objectReference: {fileID: 0}
     - target: {fileID: 5239387796550861085, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2171,6 +2171,10 @@ PrefabInstance:
     - target: {fileID: 5239387796550861085, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7689772641248796059, guid: 7370a7308083c3546ac7ea6c43a40877, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.000000014901161
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -54,10 +54,10 @@ public class CalculoidAgent : MonoBehaviour
     public event System.Action RecoveredFromStun;
     public event System.Action StartedPatrol;
     public event System.Action StartedChase;
-    public event System.Action StartedRun;
-    public event System.Action StoppedRun;
-    public event System.Action StartedTeleport;
-    public event System.Action EndedTeleport;
+    // public event System.Action StartedRun;
+    //public event System.Action StoppedRun;
+    //public event System.Action StartedTeleport;
+    //public event System.Action EndedTeleport;
     public event System.Action Crashed;
     public event System.Action RecoveredFromCrash;
 
