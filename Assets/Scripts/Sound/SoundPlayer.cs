@@ -4,7 +4,7 @@ public class SoundPlayer : MonoBehaviour
 {
     public static SoundPlayer Global;
 
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public GameObject sourcePrefab;
 
     [Header("ATTRIBUTES")]

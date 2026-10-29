@@ -2,10 +2,6 @@ using UnityEngine;
 
 public class ForestTree : MonoBehaviour
 {
-    //[Header("DEPENDENCIES")]
-    //public Transform trunk;
-    //public Transform leaves;
-
     [Header("ATTRIBUTES")]
     public Vector2 scaleRange = new(1f, 2f);
     public float maxAngle = 5;

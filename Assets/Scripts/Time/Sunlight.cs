@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Sunlight : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public Light sunlight;
     public Clock clock;
 

@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class NumballGenerator : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public NumberSequence sequence;             // custom number sequence for each generator
     public TextMeshPro sequenceText;            // text to display number sequence
     public Transform ejector;                   // where to spawn Numballs

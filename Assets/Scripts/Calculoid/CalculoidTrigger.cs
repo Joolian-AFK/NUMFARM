@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class CalculoidTrigger : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public CalculoidAgent calculoid;
 
     void OnTriggerEnter(Collider other)
@@ -10,7 +10,7 @@ public class CalculoidTrigger : MonoBehaviour
         PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
         if (player != null)
         {
-            calculoid.Attack(player);
+            calculoid.PlayerTouched(player);
         }
     }
 }

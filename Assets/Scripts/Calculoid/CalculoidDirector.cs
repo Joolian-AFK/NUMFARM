@@ -4,16 +4,20 @@ using UnityEngine.AI;
 
 public class CalculoidDirector : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
-    public CalculoidAgent calculoid;            // to direct the Calculoid somewhere
-    public Transform farm;                      // aware of where the Numfarm is
-    PlayerMovement player;                      // aware of where player is
-    NumballGenerator[] allGenerators;           // aware of all generators in the map
+    [Header("REFERENCES")]
+    public CalculoidAgent calculoid;                    // to direct the Calculoid somewhere
+    public CalculoidTeleport teleport;                  // to teleport Calculoid into places
+    public Clock clock;                                 // to manipulate Calculoid at specific day times
+    public Transform farm;                              // aware of where the Numfarm is
+    public Transform calculoidSpawnParent;              // where the Calculoid can spawn
+    PlayerMovement player;                              // aware of where player is
+    NumballGenerator[] allGenerators;                   // aware of all generators in the map
 
     [Header("ATTRIBUTES")]
     public Vector2 hintDelayRange = new(15f, 30f);      // how long it takes for each hint given to the Calculoid
-    public float maxPlayerDistance = 100f;              // 
-    public int hintAttempts = 10;
+    public float maxHintErrorDistance = 100f;           // how far the hinted location can be from the player
+    public float minPlayerDistanceFromSpawn = 100f;     // how far Calculoid needs to teleport after a crash
+    int hintAttempts = 10;
 
     void Start()
     {
@@ -42,7 +46,7 @@ public class CalculoidDirector : MonoBehaviour
                 attempts++;
 
                 // get random position around the player
-                Vector3 randomLocation = player.GetPosition() + Random.Range(-maxPlayerDistance, maxPlayerDistance) * Random.insideUnitSphere;
+                Vector3 randomLocation = player.GetPosition() + Random.Range(-maxHintErrorDistance, maxHintErrorDistance) * Random.insideUnitSphere;
                 randomLocation.y = player.GetPosition().y;
 
                 // check if position is valid
@@ -56,4 +60,33 @@ public class CalculoidDirector : MonoBehaviour
             }
         }
     }
+
+    void SpawnCalculoid()
+    {
+        // pick a location of interest and spawn Calculoid there
+        Transform spawnTransform = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount));
+        calculoid.Spawn(spawnTransform.position);
+    }
+
+    void DespawnCalculoid()
+    {
+        // day has ended so despawn calculoid in some way
+        calculoid.Despawn();
+    }
+
+    void TeleportAway()
+    {
+        Vector3 teleportLocation = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount)).position;
+
+        // force teleport away from player
+        while (Vector3.Distance(teleportLocation, player.GetPosition()) < minPlayerDistanceFromSpawn)
+        {
+            teleportLocation = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount)).position;
+        }
+
+        teleport.Teleport(teleportLocation);
+    }
+
+    void OnEnable() { clock.DayStarted += SpawnCalculoid; clock.DayEnded += DespawnCalculoid; calculoid.StoppedCrash += TeleportAway; }
+    void OnDisable() { clock.DayStarted -= SpawnCalculoid; clock.DayEnded -= DespawnCalculoid; calculoid.StoppedCrash -= TeleportAway; }
 }

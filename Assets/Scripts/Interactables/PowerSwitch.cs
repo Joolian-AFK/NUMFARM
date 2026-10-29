@@ -42,8 +42,8 @@ public class PowerSwitch : Interactable
     }
 
     // daytime = not interactable; night time = interactable. 
-    void OnEnable() { clock.DayStarted += SetNotInteractable; clock.NightStarted += SetInteractable; }
-    void OnDisable() { clock.DayStarted -= SetNotInteractable; clock.NightStarted -= SetInteractable; }
+    void OnEnable() { clock.DayStarted += SetNotInteractable; clock.ReachedSunset += SetInteractable; }
+    void OnDisable() { clock.DayStarted -= SetNotInteractable; clock.ReachedSunset -= SetInteractable; }
 
     void SetInteractable() { AllowInteraction(true); }
     void SetNotInteractable() { AllowInteraction(false); }

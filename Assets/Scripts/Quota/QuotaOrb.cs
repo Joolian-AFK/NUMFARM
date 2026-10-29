@@ -116,6 +116,6 @@ public class QuotaOrb : MonoBehaviour
     }
 
     // subscribe to Clock events
-    void OnEnable() { clock.DayStarted += Appear; clock.NightEnded += Disappear; }
-    void OnDisable() { clock.DayStarted -= Appear; clock.NightEnded -= Disappear; }
+    void OnEnable() { clock.DayStarted += Appear; clock.DayEnded += Disappear; }
+    void OnDisable() { clock.DayStarted -= Appear; clock.DayEnded -= Disappear; }
 }

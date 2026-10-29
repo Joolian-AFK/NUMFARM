@@ -11,12 +11,12 @@ public class Clock : MonoBehaviour
     public bool timePassing = true;         // is time allowed to pass?
 
     // handle night time
-    bool nightStarted = false;              // call events when night hits
+    bool reachedSunset = false;              // call events when night hits
 
     // for time-related events
     public event Action DayStarted;
-    public event Action NightStarted;       // other scripts can subscribe to trigger stuff when night hits
-    public event Action NightEnded;
+    public event Action ReachedSunset;       // other scripts can subscribe to trigger stuff when night hits
+    public event Action DayEnded;
 
     // let any script grab day progress
     public float DayProgress { get; private set; } = 1f;
@@ -30,22 +30,22 @@ public class Clock : MonoBehaviour
         DayProgress = currentTime / dayDuration;
 
         // detect when night begins
-        if (!nightStarted && currentTime >= dayDuration / 2)
+        if (!reachedSunset && currentTime >= dayDuration / 2)
         {
-            nightStarted = true;
-            NightStarted?.Invoke();
+            reachedSunset = true;
+            ReachedSunset?.Invoke();
             return;
         }
 
         // detect when night ends
         if (currentTime >= dayDuration)
         {
-            NightEnded?.Invoke();
+            DayEnded?.Invoke();
 
             // stop time at end of day
             timePassing = false;
             currentTime = 0f;
-            nightStarted = false;
+            reachedSunset = false;
             return;
         }
     }

@@ -4,8 +4,9 @@ using UnityEngine.AI;
 
 public class CalculoidAgent : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public NavMeshAgent agent;
+    public CalculoidDirector director;
     public CalculoidAnimator animator;
     public CalculoidHealth health;
     public CalculoidVision vision;
@@ -18,15 +19,30 @@ public class CalculoidAgent : MonoBehaviour
     public float vacuumSpeed = 5f;                  // speed while using vacuum
     public float runSpeed = 12.5f;                  // speed while using stamina to move
     public float speedToAcceleration = 1.5f;        // deriving acceleration of agent from any speed
+    public float normalTurnSpeed = 120f;            // how quickly Calculoid rotates
 
     [Header("DURATIONS")]
-    public float chaseRetentionTime = 5.0f;                 // how long Calculoid keeps chasing after losing sight of player
-    public Vector2 crashDurationRange = new(2.0f, 3.0f);    // amount of time to crash and teleport away when health is depleted
-    public Vector2 runDurationRange = new(1.0f, 4.0f);      // how long Calculoid should run for
+    public Vector2 runDurationRange = new(1.0f, 4.0f);      // how long Calculoid can run for
 
-    [Header("PATROLLING")]
+    [Header("PATROL")]
     public float maxPatrolDistance = 50f;           // max distance to next patrol spot
     public float locationReachedThreshold = 1.0f;   // distance at which we switch to another patrol location
+    Vector3 patrolDestination;                      // store hints from the director
+
+    [Header("CHASE")]
+    public float chaseRetentionTime = 5.0f;         // how long Calculoid keeps chasing after losing sight of player
+    float chaseRetentionTimer;
+    Coroutine runRoutine;
+
+    [Header("ATTACK")]
+    public float attackCooldownDuration = 2.0f;
+    public float attackTurnSpeed = 1200f;           // massive turning speed for when we need to attack
+    bool attackOnCooldown = false;
+    Coroutine attackRoutine;
+
+    [Header("CRASH")]
+    public Vector2 crashDurationRange = new(2.0f, 3.0f);        // amount of time for crash to end
+    public Vector2 restDurationRange = new(15.0f, 30.0f);       // amount of time before Calculoid resumes movement after health is depleted
 
     [Header("CHANCES")]
     public float chanceToRun = 0.1f;                // chance to run during chase per second
@@ -43,23 +59,16 @@ public class CalculoidAgent : MonoBehaviour
     Coroutine stunRoutine;
     float stunTimer = 0f;                           // track length of stun
 
-    Vector3 patrolDestination;                     // store hints from the director
-
-    float chaseRetentionTimer;
-
-    Coroutine runRoutine;
-
     // any events related to the Calculoid
     public event System.Action Stunned;
     public event System.Action RecoveredFromStun;
     public event System.Action StartedPatrol;
     public event System.Action StartedChase;
-    // public event System.Action StartedRun;
-    //public event System.Action StoppedRun;
-    //public event System.Action StartedTeleport;
-    //public event System.Action EndedTeleport;
-    public event System.Action Crashed;
+    public event System.Action StartedCrash;
+    public event System.Action StoppedCrash;
     public event System.Action RecoveredFromCrash;
+    public event System.Action Attacked;
+    public event System.Action Despawned;
 
     // main behaviors
     enum Behavior 
@@ -68,26 +77,6 @@ public class CalculoidAgent : MonoBehaviour
         Patrol,             // roam around the map
         Chase,              // chase the player
         Crash               // when health is depleted, teleport away
-    }
-
-    // sub behaviors during patrol
-    enum PatrolBehavior
-    {
-        Roam,               // clueless roaming towards a destination
-        Vacuum,             // vacuum Numballs around
-        Teleport            // glitch out and teleport closer to our destination
-    }
-
-    // sub behaviors during chase
-    enum ChaseBehavior
-    {
-        Follow,             // slow walk, conserves stamina
-        Vacuum,             // vacuum Numballs shot by the player
-        Shoot,              // shoot Numballs at the player, consumes stamina
-        Flash,              // blind the player if they are looking in our direction
-        Teleport           // glitch out and teleport closer to the player repeatedly
-        //Lunge,              // use the glitched arm to lunge from afar, consumes stamina
-        //Attack              // reached the player, so attack them with an animation
     }
 
     // how are we moving? Used to determine how fast Calculoid should go
@@ -100,17 +89,9 @@ public class CalculoidAgent : MonoBehaviour
     }
 
     Behavior behavior = Behavior.Inactive;
-    PatrolBehavior patrolBehavior = PatrolBehavior.Roam;
     MovementMode movement = MovementMode.Walk;
 
     Coroutine behaviorRoutine;                  // the current behavior running
-
-    void Start()
-    {
-        // go to the center of the world at first
-        patrolDestination = GetNearbyPosition(Vector3.zero, maxPatrolDistance);
-        SetBehavior(Behavior.Patrol);
-    }
 
     public void ReceiveHint(Vector3 hintedLocation)
     {
@@ -155,22 +136,15 @@ public class CalculoidAgent : MonoBehaviour
             // do nothing while stunned
             while (IsStunned()) yield return null;
 
-            switch (patrolBehavior)
+            // if we have reached patrol destination, roll dice to move to next spot
+            if (agent.remainingDistance < locationReachedThreshold)
             {
-                // clueless, follow hints of director
-                case PatrolBehavior.Roam:
-
-                    // if we have reached patrol destination, roll dice to move to next spot
-                    if (agent.remainingDistance < locationReachedThreshold)
-                    {
-                        float chance = chanceToSwitchPatrol * patrolDelay;
-                        if (Chance.Roll(chance))
-                            patrolDestination = GetNearbyPosition(transform.position, maxPatrolDistance);
-                    }
-
-                    agent.SetDestination(patrolDestination);
-                    break;
+                float chance = chanceToSwitchPatrol * patrolDelay;
+                if (Chance.Roll(chance))
+                    patrolDestination = GetNearbyPosition(transform.position, maxPatrolDistance);
             }
+
+            agent.SetDestination(patrolDestination);
 
             // check if we see the player -> start chase
             if (vision.IsPlayerSeen)
@@ -317,15 +291,20 @@ public class CalculoidAgent : MonoBehaviour
 
     IEnumerator CrashRoutine()
     {
-        // trigger crash
+        // crash!!!
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
         stare.isStaring = false;
-        Crashed?.Invoke();
+        StartedCrash?.Invoke();
 
-        yield return new WaitForSeconds(Random.Range(crashDurationRange.x, crashDurationRange.y));
+        yield return new WaitForSeconds(Chance.RandomInRange(crashDurationRange));
 
-        // TODO: Teleport far away and enter Rest mode
+        StoppedCrash?.Invoke();
+
+        // now teleport away and rest
+        // teleport.Teleport()
+
+        yield return new WaitForSeconds(Chance.RandomInRange(restDurationRange));
 
         // resume our behavior
         health.SetHealth(health.maxHealth);
@@ -334,10 +313,62 @@ public class CalculoidAgent : MonoBehaviour
         RecoveredFromCrash?.Invoke();
     }
 
-    public void Attack(PlayerHealth player)
+    public void PlayerTouched(PlayerHealth player)
     {
-        player.LoseHealth(touchDamage);
-        animator.PlayAttack();
+        // start chase immediately
+        if (behavior == Behavior.Patrol)
+        {
+            SetBehavior(Behavior.Chase);
+        }
+
+        // attack player
+        if (behavior == Behavior.Chase)
+        {
+            if (!attackOnCooldown)
+            {
+                attackOnCooldown = true;
+                if (attackRoutine != null) StopCoroutine(attackRoutine);
+                attackRoutine = StartCoroutine(AttackRoutine(player));
+            }
+        }
+    }
+
+    IEnumerator AttackRoutine(PlayerHealth player)
+    {
+        // visuals
+        Attacked?.Invoke();
+        agent.angularSpeed = attackTurnSpeed;           // crank up turning speed to make a quick turn
+
+        player.LoseHealth(touchDamage);                 // player loses health
+        SetMovementMode(MovementMode.Still);            // force Calculoid to stand still
+
+        // wait briefly
+        yield return new WaitForSeconds(attackCooldownDuration * 0.5f);
+
+        // movement allowed again
+        SetMovementMode(MovementMode.Walk);
+        agent.angularSpeed = normalTurnSpeed;
+
+        // wait for full attack cooldown to end
+        yield return new WaitForSeconds(attackCooldownDuration * 0.5f);
+
+        // now we can attack again
+        attackOnCooldown = false;
+        attackRoutine = null;
+    }
+
+    // clear attack manually when needed
+    public void ClearAttack()
+    {
+        if (attackRoutine != null)
+        {
+            StopCoroutine(attackRoutine);
+            attackRoutine = null;
+
+            SetMovementMode(MovementMode.Walk);
+            agent.angularSpeed = normalTurnSpeed;
+            attackOnCooldown = false;
+        }
     }
 
     public void HitByNumball(Numball numball)
@@ -404,38 +435,40 @@ public class CalculoidAgent : MonoBehaviour
         return transform.position;
     }
 
-    bool CanResumeMovement()
+    public void StopToTeleport()
     {
-        return behavior != Behavior.Crash;
+        SetMovementMode(MovementMode.Still);   // prepare to teleport, so stand still
     }
 
-    bool CanBeStunned()
+    public void ResumeFromTeleport()
     {
-        return behavior != Behavior.Crash;
+        SetMovementMode(MovementMode.Walk);   // resume movement
     }
 
-    bool IsStunned()
+    // disable calculoid from the game
+    public void Despawn()
     {
-        return stunTimer > 0f;
+        Despawned?.Invoke();
+
+        SetBehavior(Behavior.Inactive);
+        gameObject.SetActive(false);
     }
 
-    public bool IsPatrolling()
+    public void Spawn(Vector3 spawnLocation)
     {
-        return behavior == Behavior.Patrol;
+        transform.position = spawnLocation;
+        gameObject.SetActive(true);
+
+        // go to the center of the world at first
+        patrolDestination = GetNearbyPosition(Vector3.zero, maxPatrolDistance);
+        SetBehavior(Behavior.Patrol);
     }
 
-    public bool IsChasing()
-    {
-        return behavior == Behavior.Chase;
-    }
-
-    public bool IsRunning()
-    {
-        return movement == MovementMode.Run;
-    }
-
-    public bool CanTeleport()
-    {
-        return true;
-    }
+    bool CanResumeMovement() { return behavior != Behavior.Crash; }
+    bool CanBeStunned() { return behavior != Behavior.Crash; }
+    bool IsStunned() { return stunTimer > 0f; }
+    public bool IsPatrolling() { return behavior == Behavior.Patrol; }
+    public bool IsChasing() { return behavior == Behavior.Chase; }
+    public bool IsRunning() { return movement == MovementMode.Run; }
+    public bool CanTeleport() { return !attackOnCooldown; }
 }

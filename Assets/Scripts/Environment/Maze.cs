@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class Maze : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public GameObject wallPrefab;
     public Transform mazeParent;
 

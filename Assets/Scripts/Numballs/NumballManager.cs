@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class NumballManager : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public GameObject numballPrefab;
     public NumballParticlesManager particlesManager;
 

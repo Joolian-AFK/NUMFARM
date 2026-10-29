@@ -5,7 +5,7 @@ using UnityEditor;
 
 public class Forest : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public GameObject treePrefab;
     public Transform treeParent;
 

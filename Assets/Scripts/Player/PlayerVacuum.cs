@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PlayerVacuum : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public PlayerInput input;                   // to detect input
     public Transform playerCamera;              // for raycast purposes
     public PlayerInventory inventory;           // to store Numballs vacuumed

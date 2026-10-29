@@ -34,43 +34,40 @@ public class CalculoidAnimator : MonoBehaviour
         }
     }
 
-    public void PlayChase()
+    void PlayChase()
     {
         face.SetText(face.chaseFace);
     }
 
-    public void PlayPatrol()
+    void PlayPatrol()
     {
         face.SetText(face.patrolFace);
     }
 
-    public void PlayAttack()
+    void PlayAttack()
     {
         animator.SetTrigger("Attack");
     }
 
-    public void PlayCrash()
+    void PlayCrash()
     {
-        animator.SetBool("Crash", true);
+        animator.enabled = false;
         face.SetText(face.crashedFace);
     }
 
-    public void PlayStun()
+    void PlayStun()
     {
         animator.SetBool("Stun", true);
         face.SetText(face.stunnedFace);
     }
 
-    public void StopCrash()
+    void StopCrash()
     {
-        animator.SetBool("Crash", false);
-
-        // update face
-        if (calculoid.IsChasing()) face.SetText(face.chaseFace);
-        if (calculoid.IsPatrolling()) face.SetText(face.patrolFace);
+        animator.enabled = true;
+        face.SetText(face.patrolFace);
     }
 
-    public void StopStun()
+    void StopStun()
     {
         animator.SetBool("Stun", false);
 
@@ -85,7 +82,9 @@ public class CalculoidAnimator : MonoBehaviour
         calculoid.StartedPatrol += PlayPatrol;
         calculoid.Stunned += PlayStun;
         calculoid.RecoveredFromStun += StopStun;
-        calculoid.Crashed += PlayCrash;
+        calculoid.StartedCrash += PlayCrash;
+        calculoid.StoppedCrash += StopCrash;
+        calculoid.Attacked += PlayAttack;
     }
 
     void OnDisable()
@@ -94,6 +93,7 @@ public class CalculoidAnimator : MonoBehaviour
         calculoid.StartedPatrol -= PlayPatrol;
         calculoid.Stunned -= PlayStun;
         calculoid.RecoveredFromStun -= StopStun;
-        calculoid.Crashed -= PlayCrash;
+        calculoid.StartedCrash -= PlayCrash;
+        calculoid.StoppedCrash += StopCrash;
     }
 }

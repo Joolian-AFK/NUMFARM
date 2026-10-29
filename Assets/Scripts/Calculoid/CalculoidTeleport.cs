@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 public class CalculoidTeleport : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public CalculoidAgent calculoid;
     public ParticleSystem teleportParticles;
 
@@ -19,19 +19,55 @@ public class CalculoidTeleport : MonoBehaviour
     public float minDistanceFromPlayer = 10f;       // guards against teleporting on top of the player
 
     Coroutine teleportRoutine;
+    Coroutine randomTeleportRoutine;
 
     void Start()
     {
-        StartCoroutine(TeleportRollRoutine());
+        StartCoroutine(RandomTeleportRollRoutine());
     }
 
-    void Teleport()
+    // forced teleport to be called by other scripts
+    public void Teleport(Vector3 teleportDestination)
     {
-        if (teleportRoutine == null)
-            teleportRoutine = StartCoroutine(TeleportRoutine());
+        // validate teleport destination
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(teleportDestination, out hit, 5f, NavMesh.AllAreas))
+        {
+            if (teleportRoutine != null) StopCoroutine(teleportRoutine);
+            teleportRoutine = StartCoroutine(TeleportRoutine(hit.position));       
+        }
+        else
+        {
+            Debug.LogError("Calculoid teleport destination wasn't valid. This should not occur.");
+        }
     }
 
-    IEnumerator TeleportRoutine()
+    IEnumerator TeleportRoutine(Vector3 teleportDestination)
+    {
+        calculoid.StopToTeleport();
+        teleportParticles.Play();                                           // teleport animation
+
+        // roll for teleport duration
+        yield return new WaitForSeconds(Chance.RandomInRange(teleportDurationRange));
+
+        // now TELEPORT!
+        calculoid.agent.Warp(teleportDestination);
+
+        // little teleport cooldown
+        yield return new WaitForSeconds(Chance.RandomInRange(teleportDurationRange));
+
+        // reenable now all movement
+        calculoid.ResumeFromTeleport();
+        teleportParticles.Stop();
+    }
+
+    void RandomTeleport()
+    {
+        if (randomTeleportRoutine == null)
+            randomTeleportRoutine = StartCoroutine(RandomTeleportRoutine());
+    }
+
+    IEnumerator RandomTeleportRoutine()
     {
         // TELEPORT LOGIC 
         Vector3 teleportDestination;
@@ -66,24 +102,20 @@ public class CalculoidTeleport : MonoBehaviour
         NavMeshHit hit;
         if (!teleportCanceled && NavMesh.SamplePosition(teleportDestination, out hit, 5f, NavMesh.AllAreas))
         {
-            // prepare to teleport, so stand still
-            calculoid.SetMovementMode(CalculoidAgent.MovementMode.Still);
-
-            // TODO: set teleport animation
-            teleportParticles.Play();
+            calculoid.StopToTeleport();
+            teleportParticles.Play();                                       // teleport animation
 
             // roll for teleport duration
             yield return new WaitForSeconds(Chance.RandomInRange(teleportDurationRange));
 
             // now TELEPORT!
-            teleportCanceled = !calculoid.agent.Warp(hit.position);
+            calculoid.agent.Warp(hit.position);
 
             // little teleport cooldown
-            if (!teleportCanceled)
-                yield return new WaitForSeconds(Chance.RandomInRange(teleportDurationRange));
+            yield return new WaitForSeconds(Chance.RandomInRange(teleportDurationRange));
 
             // reenable now all movement
-            calculoid.SetMovementMode(CalculoidAgent.MovementMode.Walk);
+            calculoid.ResumeFromTeleport();
             teleportParticles.Stop();
         }
 
@@ -92,7 +124,7 @@ public class CalculoidTeleport : MonoBehaviour
     }
 
     // roll to teleport each time
-    IEnumerator TeleportRollRoutine()
+    IEnumerator RandomTeleportRollRoutine()
     {
         while (true)
         {
@@ -106,7 +138,7 @@ public class CalculoidTeleport : MonoBehaviour
             yield return new WaitForSeconds(teleportDelay);
 
             // now attempt teleporting
-            Teleport();
+            RandomTeleport();
         }
     }
 }

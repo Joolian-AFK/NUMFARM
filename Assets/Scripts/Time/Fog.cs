@@ -3,12 +3,14 @@ using UnityEngine;
 
 public class Fog : MonoBehaviour
 {
+    [Header("REFERENCES")]
     public Clock clock;
 
+    [Header("ATTRIBUTES")]
     public Color dayFogColor;
     public Color nightFogColor;
-
     public float fadeDuration;
+
     Coroutine fadeRoutine;
 
     void Start()
@@ -48,6 +50,6 @@ public class Fog : MonoBehaviour
     }
 
     // subscribe to day events
-    void OnEnable() { clock.DayStarted += SetDayFog; clock.NightStarted += SetNightFog; }
-    void OnDisable() { clock.DayStarted -= SetDayFog; clock.NightStarted -= SetNightFog; }
+    void OnEnable() { clock.DayStarted += SetDayFog; clock.ReachedSunset += SetNightFog; }
+    void OnDisable() { clock.DayStarted -= SetDayFog; clock.ReachedSunset -= SetNightFog; }
 }

@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class CalculoidGlitch : MonoBehaviour
+public class CalculoidVisualGlitch : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public Transform glitchedParent;
@@ -35,7 +35,7 @@ public class CalculoidGlitch : MonoBehaviour
         while (true)
         {
             // wait random amount
-            yield return new WaitForSeconds(Random.Range(delayRange.x, delayRange.y));
+            yield return new WaitForSeconds(Chance.RandomInRange(delayRange));
 
             // now glitch object out
             if (isGlitching)
@@ -48,7 +48,7 @@ public class CalculoidGlitch : MonoBehaviour
             }
 
             // wait random amount
-            yield return new WaitForSeconds(Random.Range(delayRange.x, delayRange.y));
+            yield return new WaitForSeconds(Chance.RandomInRange(delayRange));
 
             // return to normal
             alteredTransform.localPosition = initPosition;
@@ -62,7 +62,7 @@ public class CalculoidGlitch : MonoBehaviour
         while(true)
         {
             // wait random amount
-            yield return new WaitForSeconds(Random.Range(delayRange.x, delayRange.y));
+            yield return new WaitForSeconds(Chance.RandomInRange(delayRange));
 
             // now glitch object out
             if (isGlitching)
@@ -75,7 +75,7 @@ public class CalculoidGlitch : MonoBehaviour
             }
 
             // wait random amount
-            yield return new WaitForSeconds(Random.Range(delayRange.x, delayRange.y));
+            yield return new WaitForSeconds(Chance.RandomInRange(delayRange));
 
             // return to normal
             alteredTransform.localRotation = initRotation;
