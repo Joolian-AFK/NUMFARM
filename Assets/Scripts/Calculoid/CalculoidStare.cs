@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class CalculoidStare : MonoBehaviour
 {
+    [Header("REFERENCES")]
+    public CalculoidAgent calculoid;
+
     [Header("ATTRIBUTES")]
     public float rotationSpeed = 1f;
     public Transform body;
@@ -42,4 +45,10 @@ public class CalculoidStare : MonoBehaviour
             rotatingTransform.rotation = Quaternion.Lerp(rotatingTransform.rotation, body.rotation, Time.deltaTime * rotationSpeed);
         }
     }
+
+    void StartStaring() { isStaring = true; }
+    void StopStaring() { isStaring = false; }
+
+    void OnEnable() { calculoid.StartedChase += StartStaring; calculoid.StoppedChase += StopStaring; }
+    void OnDisable() { calculoid.StartedChase -= StartStaring; calculoid.StoppedChase -= StopStaring; }
 }

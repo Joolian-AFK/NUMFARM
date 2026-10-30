@@ -19,6 +19,10 @@ public class CalculoidVision : MonoBehaviour
     void Start()
     {
         player = Camera.main.transform;
+    }
+
+    void OnEnable()
+    {
         StartCoroutine(VisionRoutine());
     }
 

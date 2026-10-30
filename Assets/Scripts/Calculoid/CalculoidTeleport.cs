@@ -20,10 +20,18 @@ public class CalculoidTeleport : MonoBehaviour
 
     Coroutine teleportRoutine;
     Coroutine randomTeleportRoutine;
+    Coroutine teleportRollRoutine;
 
     void Start()
     {
-        StartCoroutine(RandomTeleportRollRoutine());
+        teleportRollRoutine = StartCoroutine(RandomTeleportRollRoutine());
+    }
+
+    // called to set the frequency of teleports whenever we switch from patrol to chase, and viceversa
+    void RefreshTeleportRoll()
+    {
+        if (teleportRollRoutine != null) StopCoroutine(teleportRollRoutine);
+        teleportRollRoutine = StartCoroutine(RandomTeleportRollRoutine());
     }
 
     // forced teleport to be called by other scripts
@@ -34,7 +42,7 @@ public class CalculoidTeleport : MonoBehaviour
         if (NavMesh.SamplePosition(teleportDestination, out hit, 5f, NavMesh.AllAreas))
         {
             if (teleportRoutine != null) StopCoroutine(teleportRoutine);
-            teleportRoutine = StartCoroutine(TeleportRoutine(hit.position));       
+            teleportRoutine = StartCoroutine(TeleportRoutine(hit.position));
         }
         else
         {
@@ -141,4 +149,8 @@ public class CalculoidTeleport : MonoBehaviour
             RandomTeleport();
         }
     }
+
+    // subscribe to patrol-chase switching
+    void OnEnable() { calculoid.StartedChase += RefreshTeleportRoll; calculoid.StartedPatrol += RefreshTeleportRoll; }
+    void OnDisable() { calculoid.StartedChase -= RefreshTeleportRoll; calculoid.StartedPatrol -= RefreshTeleportRoll; }
 }

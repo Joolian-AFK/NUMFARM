@@ -17,7 +17,7 @@ public class FarmGate : Interactable
     public float openDuration = 1f;
     public float closeDuration = 1f;
 
-    bool open = false;
+    public bool Open { get; private set; } = false;
     Coroutine gateRoutine;
 
     protected override void Start()
@@ -35,11 +35,11 @@ public class FarmGate : Interactable
 
     public void Toggle()
     {
-        open = !open;
+        Open = !Open;
 
         if (gateRoutine != null) StopCoroutine(gateRoutine);
 
-        if (open) gateRoutine = StartCoroutine(GateRoutine(leftOpenPosition, rightOpenPosition, openDuration));
+        if (Open) gateRoutine = StartCoroutine(GateRoutine(leftOpenPosition, rightOpenPosition, openDuration));
         else gateRoutine = StartCoroutine(GateRoutine(leftClosedPosition, rightClosedPosition, closeDuration));
     } 
 

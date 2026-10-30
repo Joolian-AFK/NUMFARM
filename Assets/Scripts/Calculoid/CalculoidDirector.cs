@@ -8,7 +8,6 @@ public class CalculoidDirector : MonoBehaviour
     public CalculoidAgent calculoid;                    // to direct the Calculoid somewhere
     public CalculoidTeleport teleport;                  // to teleport Calculoid into places
     public Clock clock;                                 // to manipulate Calculoid at specific day times
-    public Transform farm;                              // aware of where the Numfarm is
     public Transform calculoidSpawnParent;              // where the Calculoid can spawn
     PlayerMovement player;                              // aware of where player is
     NumballGenerator[] allGenerators;                   // aware of all generators in the map
@@ -25,6 +24,10 @@ public class CalculoidDirector : MonoBehaviour
         player = FindAnyObjectByType<PlayerMovement>();
         allGenerators = FindObjectsByType<NumballGenerator>(FindObjectsSortMode.None);
 
+        // no calculoid at the start of the game
+        DespawnCalculoid();
+
+        // start permanent hint routines
         StartCoroutine(PatrolHintRoutine());
     }
 

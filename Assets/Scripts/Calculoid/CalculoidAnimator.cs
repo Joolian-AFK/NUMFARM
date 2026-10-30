@@ -6,6 +6,7 @@ public class CalculoidAnimator : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public CalculoidAgent calculoid;
+    public CalculoidMovement movement;
     public Animator animator;
     public Animator vacuumAnimator;         // to animate the vacuum gun of the Calculoid
     public NavMeshAgent agent;
@@ -14,11 +15,6 @@ public class CalculoidAnimator : MonoBehaviour
     [Header("ATTRIBUTES")]
     public float animationDelay = 0.1f;     // feeding animator only some times
 
-    void Start()
-    {
-        StartCoroutine(AnimatorRoutine());
-    }
-
     IEnumerator AnimatorRoutine()
     {
         WaitForSeconds wait = new(animationDelay);
@@ -26,7 +22,7 @@ public class CalculoidAnimator : MonoBehaviour
         while (true)
         {
             // always feed how fast agent is going
-            float velocity = agent.velocity.magnitude / calculoid.normalSpeed;
+            float velocity = agent.velocity.magnitude / movement.normalSpeed;
             animator.SetFloat("Velocity", velocity);
 
             // now wait
@@ -61,6 +57,16 @@ public class CalculoidAnimator : MonoBehaviour
         face.SetText(face.stunnedFace);
     }
 
+    void PlayRun()
+    {
+        face.SetText(face.runFace);
+    }
+
+    void StopRun()
+    {
+        face.SetText(face.chaseFace);
+    }
+
     void StopCrash()
     {
         animator.enabled = true;
@@ -82,9 +88,14 @@ public class CalculoidAnimator : MonoBehaviour
         calculoid.StartedPatrol += PlayPatrol;
         calculoid.Stunned += PlayStun;
         calculoid.RecoveredFromStun += StopStun;
+        calculoid.StartedRun += PlayRun;
+        calculoid.StoppedRun += StopRun;
         calculoid.StartedCrash += PlayCrash;
         calculoid.StoppedCrash += StopCrash;
         calculoid.Attacked += PlayAttack;
+
+        // restart animation routine
+        StartCoroutine(AnimatorRoutine());
     }
 
     void OnDisable()
@@ -93,7 +104,10 @@ public class CalculoidAnimator : MonoBehaviour
         calculoid.StartedPatrol -= PlayPatrol;
         calculoid.Stunned -= PlayStun;
         calculoid.RecoveredFromStun -= StopStun;
+        calculoid.StartedRun -= PlayRun;
+        calculoid.StoppedRun -= StopRun;
         calculoid.StartedCrash -= PlayCrash;
-        calculoid.StoppedCrash += StopCrash;
+        calculoid.StoppedCrash -= StopCrash;
+        calculoid.Attacked -= PlayAttack;
     }
 }

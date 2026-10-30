@@ -4,7 +4,7 @@ using UnityEngine;
 public class CalculoidVisualGlitch : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
-    public Transform glitchedParent;
+    public Transform[] glitchedParents;
 
     [Header("ATTRIBUTES")]
     public float maxGlitchTranslation = 0.25f;
@@ -14,17 +14,20 @@ public class CalculoidVisualGlitch : MonoBehaviour
     public Vector2 delayRange = new(0.5f, 5f);
     public bool isGlitching = true;
 
-    void Start()
+    void OnEnable()
     {
-        // take all children
-        for (int i = 0; i < glitchedParent.childCount; i++)
+        foreach(Transform parent in glitchedParents)
         {
-            Transform child = glitchedParent.GetChild(i);
+            // take all children
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform child = parent.GetChild(i);
 
-            // apply glitch on all transforms
-            StartCoroutine(TranslationRoutine(child));
-            StartCoroutine(RotationRoutine(child));
-            StartCoroutine(ScaleRoutine(child));
+                // apply glitch on all transforms
+                StartCoroutine(TranslationRoutine(child));
+                StartCoroutine(RotationRoutine(child));
+                StartCoroutine(ScaleRoutine(child));
+            }
         }
     }
 

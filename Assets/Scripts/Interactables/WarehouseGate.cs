@@ -13,17 +13,17 @@ public class WarehouseGate : Interactable
     public float closeTime = 5f;       // close
 
     Coroutine movementRoutine;
-    bool open = false;
+    public bool Open { get; private set; } = false;
 
     public override void Interact()
     {
         // only control shutter if it has finished moving
         if (movementRoutine == null)
         {
-            if (open) movementRoutine = StartCoroutine(MovementRoutine(closeDestination, closeTime));
+            if (Open) movementRoutine = StartCoroutine(MovementRoutine(closeDestination, closeTime));
             else movementRoutine = StartCoroutine(MovementRoutine(openDestination, openTime));
 
-            open = !open;
+            Open = !Open;
         }
     }
 

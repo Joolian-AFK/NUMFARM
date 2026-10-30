@@ -7,9 +7,10 @@ public class CalculoidFace : MonoBehaviour
     public TextMeshPro faceText;
 
     [Header("ATTRIBUTES")]
-    public string patrolFace = ":)";
-    public string chaseFace = "=)";
-    public string stunnedFace = "=/";
+    public string patrolFace = ":|";
+    public string chaseFace = ":)";
+    public string runFace = "=)";
+    public string stunnedFace = ":/";
     public string crashedFace = ":(";
 
     public void SetText(string text)

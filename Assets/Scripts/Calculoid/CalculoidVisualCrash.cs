@@ -5,8 +5,8 @@ public class CalculoidVisualCrash : MonoBehaviour
 {
     [Header("REFERENCES")]
     public CalculoidAgent calculoid;
-    public CalculoidAnimator animator;
     public Transform[] crashingTransforms;
+    public ParticleSystem crashParticles;
 
     [Header("ATTRIBUTES")]
     public Vector2 glitchDelayRange = new(0.05f, 0.25f);     // delay between each glitch
@@ -20,6 +20,7 @@ public class CalculoidVisualCrash : MonoBehaviour
     void StartCrash()
     {
         isCrashing = true;
+        crashParticles.Play();
 
         foreach (Transform crashingTransform in crashingTransforms)
         {
@@ -32,6 +33,7 @@ public class CalculoidVisualCrash : MonoBehaviour
 
     void StopCrash()
     {
+        crashParticles.Stop();
         isCrashing = false;     // this should stop all coroutines automatically
     }
 
@@ -90,10 +92,10 @@ public class CalculoidVisualCrash : MonoBehaviour
 
             // wait random amount
             yield return new WaitForSeconds(Chance.RandomInRange(glitchDelayRange));
-
-            // return to normal
-            alteredTransform.localScale = initScale;
         }
+
+        // return to normal
+        alteredTransform.localScale = initScale;
     }
 
     // subscribe to crash-related events

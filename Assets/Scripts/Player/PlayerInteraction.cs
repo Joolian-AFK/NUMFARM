@@ -3,12 +3,12 @@ using UnityEngine;
 
 public class PlayerInteraction : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public PlayerInput input;
     public Transform interactionRaycastOrigin;
-    public LayerMask obstructionLayer;                  // anything that obstructs view
+    public LayerMask obstructionLayer;                     // anything that obstructs view
 
-    List<Interactable> interactablesInArea = new();     // interactables in the area of interaction
+    HashSet<Interactable> interactablesInArea = new();     // interactables in the area of interaction
 
     void OnTriggerEnter(Collider other)
     {
@@ -16,9 +16,9 @@ public class PlayerInteraction : MonoBehaviour
         Interactable interactable = other.GetComponent<Interactable>();
 
         // add interactable
-        if (interactable != null && !interactablesInArea.Contains(interactable))
+        if (interactable != null && interactablesInArea.Add(interactable))
         {
-            interactablesInArea.Add(interactable);
+            // only run this if interactable was successfully added
             interactable.Highlight(true);
             if (!interactable.HasPlayerReference()) interactable.AssignPlayer(this);
         }
@@ -40,63 +40,42 @@ public class PlayerInteraction : MonoBehaviour
     // when interact is pressed, find closest valid interactable and interact with it
     void Interact()
     {
-        // get unobstructed interactables  ->  find closest one  ->  that's the one we interact with
-        Interactable closestInteractable =
-            GetClosestInteractable
-            (
-                GetValidInteractables
-                (
-                    interactablesInArea
-                )
-            );
+        // get closest unobstructed interactable that we can interact with
+        Interactable closestInteractable = GetClosestValidInteractable();
 
-        // interact (if this interactable exists)
+        // interact (if this interactable exists to begin with)
         if (closestInteractable != null)
         {
             closestInteractable.Interact();
         }
     }
 
-    public List<Interactable> GetValidInteractables(List<Interactable> interactables)
-    {
-        List<Interactable> validInteractables = new();
-
-        foreach (Interactable interactable in interactables)
-        {
-            // first of all, does interactable allow interaction?
-            if (!interactable.IsInteractionAllowed()) continue;
-
-            // raycast data
-            Vector3 raycastDirection = interactable.interactionPoint.position - interactionRaycastOrigin.position;
-            float distance = Vector3.Distance(interactable.interactionPoint.position, interactionRaycastOrigin.position);
-
-            // check if raycast hits anything that obstructs the interactable
-            if (!Physics.Raycast(interactionRaycastOrigin.position, raycastDirection, distance, obstructionLayer))
-            {
-                // raycast didn't hit anything, therefore interactable is NOT obstructed!!
-                validInteractables.Add(interactable);
-            }
-        }
-
-        return validInteractables;
-    }
-
     // get the closest interactable to the player to interact with it
-    public Interactable GetClosestInteractable(List<Interactable> interactables)
+    public Interactable GetClosestValidInteractable()
     {
         Interactable closestInteractable = null;
         float closestDistance = Mathf.Infinity;
 
-        foreach (Interactable interactable in interactables)
+        foreach (Interactable interactable in interactablesInArea)
         {
-            // get distance between player and interactable
-            float playerDistance = Vector3.Distance(interactable.interactionPoint.position, interactionRaycastOrigin.position);
+            // first of all, does interactable allow interaction?
+            if (!interactable.IsInteractionAllowed()) continue;
 
-            // gradually check to find closest interactable
-            if (closestDistance > playerDistance)
+            // prepare raycast
+            Vector3 raycastDirection = interactable.interactionPoint.position - interactionRaycastOrigin.position;
+            float distance = Vector3.Distance(interactable.interactionPoint.position, interactionRaycastOrigin.position);
+
+            // this will tell us if interactable is obstructed, in which case we skip it
+            if (Physics.Raycast(interactionRaycastOrigin.position, raycastDirection, distance, obstructionLayer))
+            {
+                continue;
+            }
+
+            // all checks passed so store if this interactable is closer
+            if (distance < closestDistance)
             {
                 closestInteractable = interactable;
-                closestDistance = playerDistance;
+                closestDistance = distance;
             }
         }
 
