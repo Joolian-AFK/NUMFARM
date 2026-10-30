@@ -32150,7 +32150,7 @@ MonoBehaviour:
   calculoid: {fileID: 7182845405419367236}
   teleportParticles: {fileID: 3325094028146948327}
   teleportDurationRange: {x: 0.25, y: 0.5}
-  teleportIntervalRange: {x: 5, y: 50}
+  teleportIntervalRange: {x: 5, y: 25}
   chaseTeleportMultiplier: 0.2
   teleportDistance: 25
   teleportOffset: 25

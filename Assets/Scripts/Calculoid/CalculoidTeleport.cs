@@ -11,21 +11,16 @@ public class CalculoidTeleport : MonoBehaviour
     [Header("ATTRIBUTES")]
     public Vector2 teleportDurationRange = new(0.25f, 0.5f);
 
-    public Vector2 teleportIntervalRange = new(5f, 50f);
+    public Vector2 teleportIntervalRange = new(5f, 25f);
     public float chaseTeleportMultiplier = 0.2f;
 
-    public float teleportDistance = 10f;
-    public float teleportOffset = 5f;
-    public float minDistanceFromPlayer = 10f;       // guards against teleporting on top of the player
+    public float teleportDistance = 25f;
+    public float teleportOffset = 25f;
+    public float minDistanceFromPlayer = 25f;       // guards against teleporting on top of the player
 
     Coroutine teleportRoutine;
     Coroutine randomTeleportRoutine;
     Coroutine teleportRollRoutine;
-
-    void Start()
-    {
-        teleportRollRoutine = StartCoroutine(RandomTeleportRollRoutine());
-    }
 
     // called to set the frequency of teleports whenever we switch from patrol to chase, and viceversa
     void RefreshTeleportRoll()
@@ -151,6 +146,16 @@ public class CalculoidTeleport : MonoBehaviour
     }
 
     // subscribe to patrol-chase switching
-    void OnEnable() { calculoid.StartedChase += RefreshTeleportRoll; calculoid.StartedPatrol += RefreshTeleportRoll; }
-    void OnDisable() { calculoid.StartedChase -= RefreshTeleportRoll; calculoid.StartedPatrol -= RefreshTeleportRoll; }
+    void OnEnable() 
+    {
+        calculoid.StartedChase += RefreshTeleportRoll; 
+        calculoid.StartedPatrol += RefreshTeleportRoll;
+        RefreshTeleportRoll();
+    }
+
+    void OnDisable() 
+    { 
+        calculoid.StartedChase -= RefreshTeleportRoll; 
+        calculoid.StartedPatrol -= RefreshTeleportRoll; 
+    }
 }

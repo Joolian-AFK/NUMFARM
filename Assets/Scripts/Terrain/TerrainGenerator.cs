@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEditor;
+
 
 // to save the scene after instantiating vegetation
 #if UNITY_EDITOR
@@ -8,17 +10,9 @@ using UnityEditor.SceneManagement;
 
 public class TerrainGenerator : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("TERRAIN")]
     public Terrain terrain;
     public TerrainData terrainData;
-    [Header("")]
-    public Transform treeParent;
-    public GameObject[] treePrefabs;
-    [Header("")]
-    public Transform grassParent;
-    public GameObject[] grassPrefabs;
-
-    [Header("TERRAIN")]
     public List<TerrainFeature> features;                   // all parts of the terrain, defined from inspector
 
     [Header("RANDOMIZATION")]
@@ -30,11 +24,10 @@ public class TerrainGenerator : MonoBehaviour
     public bool excludeDepressions = false;
     public bool excludeCraters = true;
 
-    [Header("TREES")]
-    public int numberOfTrees;
-
-    [Header("GRASS")]
-    public int numberOfGrass;
+    [Header("PROPS")]
+    public Transform propParent;
+    public int numberOfProps = 200;
+    public GameObject[] propPrefabs;
 
     // quick getters
     int MapResolution => terrainData.heightmapResolution;   // integer x and y grid map resolution
@@ -150,41 +143,20 @@ public class TerrainGenerator : MonoBehaviour
         PromptToSave();
     }
 
-    [ContextMenu("Generate Trees")]
-    public void GenerateTrees()
+    [ContextMenu("Generate Props")]
+    public void GenerateProps()
     {
-        RemoveTrees();
+        RemoveProps();
 
-        for (int i = 0; i < numberOfTrees; i++)
+        for (int i = 0; i < numberOfProps; i++)
         {
             // get random position on terrain
             Vector3 randomPosition = GetRandomPositionOnTerrain();
 
-            // randomize rotation
-            Quaternion randomRotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-
-            // create tree
-            Instantiate(treePrefabs[Random.Range(0, treePrefabs.Length)], randomPosition, randomRotation, treeParent);
-        }
-
-        PromptToSave();
-    }
-
-    [ContextMenu("Generate Grass")]
-    public void GenerateGrass()
-    {
-        RemoveGrass();
-
-        for (int i = 0; i < numberOfGrass; i++)
-        {
-            // get random position in world space
-            Vector3 randomPosition = GetRandomPositionOnTerrain();
-
-            // randomize rotation
-            Quaternion randomRotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-
-            // create tree
-            Instantiate(grassPrefabs[Random.Range(0, grassPrefabs.Length)], randomPosition, randomRotation, grassParent);
+            // create prop
+            GameObject propObject = (GameObject) PrefabUtility.InstantiatePrefab(propPrefabs[Random.Range(0, propPrefabs.Length)], propParent);
+            propObject.transform.position = randomPosition;
+            propObject.GetComponent<TerrainProp>().Randomize();
         }
 
         PromptToSave();
@@ -225,23 +197,12 @@ public class TerrainGenerator : MonoBehaviour
         return new(randomX, randomZ);
     }
 
-    [ContextMenu("Remove Grass")]
-    public void RemoveGrass()
+    [ContextMenu("Remove Props")]
+    public void RemoveProps()
     {
-        for (int i = grassParent.childCount - 1; i >= 0; i--)
+        while(propParent.childCount > 0)
         {
-            DestroyImmediate(grassParent.GetChild(i).gameObject);
-        }
-
-        PromptToSave();
-    }
-
-    [ContextMenu("Remove Trees")]
-    public void RemoveTrees()
-    {
-        for (int i = treeParent.childCount - 1; i >= 0; i--)
-        {
-            DestroyImmediate(treeParent.GetChild(i).gameObject);
+            DestroyImmediate(propParent.GetChild(0).gameObject);
         }
 
         PromptToSave();
