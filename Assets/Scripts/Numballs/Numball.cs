@@ -122,8 +122,11 @@ public class Numball : MonoBehaviour
         // reset physics
         if (!enabled)
         {
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
+            if (!body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
         }
 
         // enable collision and rigid body

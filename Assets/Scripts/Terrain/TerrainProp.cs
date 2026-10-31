@@ -4,9 +4,9 @@ public class TerrainProp : MonoBehaviour
 {
     [Header("ATTRIBUTES")]
     public Vector3 maxRandomRotation = new(15f, 360f, 15f);
-    public Vector2 scaleRangeX = new(1f, 2f);
-    public Vector2 scaleRangeY = new(1f, 2f);
-    public Vector2 scaleRangeZ = new(1f, 2f);
+    public Vector2 scaleRangeX = new(1f, 3f);
+    public Vector2 scaleRangeY = new(1f, 3f);
+    public Vector2 scaleRangeZ = new(1f, 3f);
 
     public void Randomize()
     {

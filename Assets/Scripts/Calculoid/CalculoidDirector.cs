@@ -14,7 +14,8 @@ public class CalculoidDirector : MonoBehaviour
 
     [Header("ATTRIBUTES")]
     public Vector2 hintDelayRange = new(15f, 30f);      // how long it takes for each hint given to the Calculoid
-    public float maxHintErrorDistance = 50f;            // how far the hinted location can be from the player
+    public float maxPlayerErrorDistance = 50f;          // how far the hinted location can be from the player
+    public float maxGeneratorErrorDistance = 25f;       // how far the hinted location can be from a generator
     public float minPlayerDistanceFromSpawn = 100f;     // how far Calculoid needs to teleport after a crash
     int hintAttempts = 10;
 
@@ -24,7 +25,7 @@ public class CalculoidDirector : MonoBehaviour
     enum Hint
     {
         PlayerWhereabouts,          // lead Calculoid towards the player
-        //PlayerNearArea,             // lead Calculoid to an area near the player
+        //PlayerNearArea,           // lead Calculoid to an area near the player
         CollectNumballsNearby,      // lead Calculoid to a nearby generator
         CollectNumballsNearPlayer   // lead Calculoid to a generator near the player
     }
@@ -99,7 +100,7 @@ public class CalculoidDirector : MonoBehaviour
             attempts++;
 
             // get random position around the player
-            Vector3 randomLocation = player.GetPosition() + Random.Range(-maxHintErrorDistance, maxHintErrorDistance) * Random.insideUnitSphere;
+            Vector3 randomLocation = player.GetPosition() + Random.Range(-maxPlayerErrorDistance, maxPlayerErrorDistance) * Random.insideUnitSphere;
             randomLocation.y = player.GetPosition().y;
 
             // check if position is valid
@@ -115,27 +116,15 @@ public class CalculoidDirector : MonoBehaviour
     void CollectNearbyNumballsHint()
     {
         int attempts = 0;
-
-        // select closest generator
-        float closestDistance = Mathf.Infinity;
-        NumballGenerator closestGenerator = null;
-        foreach(NumballGenerator generator in allGenerators)
-        {
-            float distance = (generator.transform.position - calculoid.transform.position).sqrMagnitude;
-            if (distance < closestDistance)
-            {
-                closestGenerator = generator;
-                closestDistance = distance;
-            }
-        }
+        NumballGenerator targetGenerator = GetClosestGeneratorTo(transform.position);
 
         while (attempts < hintAttempts)
         {
             attempts++;
 
             // get random position around the generator
-            Vector3 randomLocation = closestGenerator.transform.position + Random.Range(-maxHintErrorDistance, maxHintErrorDistance) * Random.insideUnitSphere;
-            randomLocation.y = closestGenerator.transform.position.y;
+            Vector3 randomLocation = targetGenerator.transform.position + Random.Range(-maxGeneratorErrorDistance, maxGeneratorErrorDistance) * Random.insideUnitSphere;
+            randomLocation.y = targetGenerator.transform.position.y;
 
             // check if position is valid
             NavMeshHit hit;
@@ -150,27 +139,15 @@ public class CalculoidDirector : MonoBehaviour
     void CollectNumballsNearPlayerHint()
     {
         int attempts = 0;
-
-        // select closest generator to player
-        float closestDistance = Mathf.Infinity;
-        NumballGenerator closestGenerator = null;
-        foreach (NumballGenerator generator in allGenerators)
-        {
-            float distance = (generator.transform.position - player.transform.position).sqrMagnitude;
-            if (distance < closestDistance)
-            {
-                closestGenerator = generator;
-                closestDistance = distance;
-            }
-        }
+        NumballGenerator targetGenerator = GetClosestGeneratorTo(player.GetPosition());
 
         while (attempts < hintAttempts)
         {
             attempts++;
 
             // get random position around the generator
-            Vector3 randomLocation = closestGenerator.transform.position + Random.Range(-maxHintErrorDistance, maxHintErrorDistance) * Random.insideUnitSphere;
-            randomLocation.y = closestGenerator.transform.position.y;
+            Vector3 randomLocation = targetGenerator.transform.position + Random.Range(-maxGeneratorErrorDistance, maxGeneratorErrorDistance) * Random.insideUnitSphere;
+            randomLocation.y = targetGenerator.transform.position.y;
 
             // check if position is valid
             NavMeshHit hit;
@@ -180,6 +157,24 @@ public class CalculoidDirector : MonoBehaviour
                 return;
             }
         }
+    }
+
+    NumballGenerator GetClosestGeneratorTo(Vector3 position)
+    {
+        // select closest generator
+        float closestDistance = Mathf.Infinity;
+        NumballGenerator closestGenerator = null;
+        foreach (NumballGenerator generator in allGenerators)
+        {
+            float distance = (generator.transform.position - calculoid.transform.position).sqrMagnitude;
+            if (distance < closestDistance)
+            {
+                closestGenerator = generator;
+                closestDistance = distance;
+            }
+        }
+
+        return closestGenerator;
     }
 
     void SpawnCalculoid()

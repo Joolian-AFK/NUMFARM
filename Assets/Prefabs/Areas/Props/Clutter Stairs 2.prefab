@@ -879,6 +879,7 @@ GameObject:
   m_Component:
   - component: {fileID: 949941099609270170}
   - component: {fileID: 3155055746473195403}
+  - component: {fileID: -7664484029026850516}
   m_Layer: 0
   m_Name: Clutter Stairs 2
   m_TagString: Untagged
@@ -915,6 +916,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TerrainProp
   maxRandomRotation: {x: 15, y: 360, z: 15}
-  scaleRangeX: {x: 1, y: 2}
-  scaleRangeY: {x: 1, y: 2}
-  scaleRangeZ: {x: 1, y: 2}
+  scaleRangeX: {x: 1, y: 5}
+  scaleRangeY: {x: 1, y: 5}
+  scaleRangeZ: {x: 1, y: 5}
+--- !u!114 &-7664484029026850516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4373030156741910685}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
