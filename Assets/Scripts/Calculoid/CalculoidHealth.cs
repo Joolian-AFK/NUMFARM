@@ -37,6 +37,6 @@ public class CalculoidHealth : MonoBehaviour
 
     void UpdateText()
     {
-        healthText.text = $"Health: {(int) health}";
+        healthText.text = $"Health: {health}";
     }
 }

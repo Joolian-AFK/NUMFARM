@@ -12,7 +12,7 @@ public class CalculoidVacuum : MonoBehaviour
 
     [Header("ATTRIBUTES")]
     public float vacuumDistance = 15f;              // distance of vacuum raycast
-    public float vacuumSpread = 0.5f;              // vacuum will cover this spread
+    public float vacuumSpread = 0.75f;              // vacuum will cover this spread
     public float ejectForce = 50f;                  // how fast the ball is shot out
     public float verticalForce = 2.5f;              // add a slight vertical arc to the ball's movement
     public float absorbAnimationDuration = 0.5f;
@@ -35,11 +35,11 @@ public class CalculoidVacuum : MonoBehaviour
         {
             // raycast in a randomized cone and detect Numballs
             RaycastHit hit;
-            raycastDirection = raycastOrigin.forward + Random.onUnitSphere * vacuumSpread;
+            raycastDirection = (raycastOrigin.forward + Random.onUnitSphere * vacuumSpread).normalized;
             Physics.Raycast(raycastOrigin.position, raycastDirection, out hit, vacuumDistance, numballLayer);
 
             // uncomment this to check how the cone looks occurs
-            Debug.DrawRay(raycastOrigin.position, (raycastOrigin.forward + Random.onUnitSphere * vacuumSpread) * vacuumDistance, Color.red, 0.1f);
+            Debug.DrawRay(raycastOrigin.position, raycastDirection * vacuumDistance, Color.red, 0.1f);
 
             // checklist
             if (hit.collider == null) return;       // check if we have hit Numball

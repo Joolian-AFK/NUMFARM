@@ -20,8 +20,7 @@ public class CalculoidAgent : MonoBehaviour
     public Vector2 runDurationRange = new(1.0f, 4.0f);      // how long Calculoid can run for
 
     [Header("PATROL")]
-    public float maxPatrolDistance = 50f;           // max distance to next patrol spot
-    public float locationReachedThreshold = 1.0f;   // distance at which we switch to another patrol location
+    public float locationReachedThreshold = 2.0f;   // distance at which we switch to another patrol location
     Vector3 patrolDestination;                      // store hints from the director
 
     [Header("CHASE")]
@@ -40,11 +39,10 @@ public class CalculoidAgent : MonoBehaviour
 
     [Header("CHANCES")]
     public float chanceToRun = 0.1f;                // chance to run during chase per second
-    public float chanceToSwitchPatrol = 0.1f;       // chance to switch patrol location per second
 
     [Header("UPDATES")]
     public float patrolDelay = 0.2f;                // run patrol code every amount of seconds
-    public float chaseDelay = 0.1f;                 // run chase code every amount of seconds
+    public float chaseDelay = 0.2f;                 // run chase code every amount of seconds
 
     [Header("DAMAGE")]
     public int touchDamage = 50;                    // damage when touching player
@@ -110,7 +108,7 @@ public class CalculoidAgent : MonoBehaviour
         switch (behavior)
         {
             case Behavior.Chase:
-                if (IsRunning()) StopRunning();
+                StopRunning();
                 StoppedChase?.Invoke();
                 break;
 
@@ -162,22 +160,8 @@ public class CalculoidAgent : MonoBehaviour
             {
                 case PatrolBehavior.Search:
 
-                    // if we have reached patrol destination, notify the director so that we can get more orders
-                    if (agent.remainingDistance < locationReachedThreshold)
-                    {
-                        //float chance = chanceToSwitchPatrol * patrolDelay;
-                        //if (Chance.Roll(chance))
-                        //    patrolDestination = GetNearbyPosition(transform.position, maxPatrolDistance);
-
-                        // get director to give us a new hint
-                        PatrolDestinationReached?.Invoke();
-                    }
-
-                    else
-                    {
-                        agent.SetDestination(patrolDestination);
-                    }
-
+                    // simply patrol where Director leads us
+                    UpdateAgentDestination(patrolDestination);
                     break;
 
                 // HOW DO WE GET THIS GUY TO COLLECT BALLS?????????
@@ -189,34 +173,31 @@ public class CalculoidAgent : MonoBehaviour
                         // absorb closest Numball
                         if (Vector3.Distance(targetNumball.transform.position, vacuum.raycastOrigin.position) < vacuum.vacuumDistance)
                         {
-                            if (!vacuum.IsAbsorbing)
-                            {
-                                StartedVacuum?.Invoke();
-                                vacuum.StartVacuum();
-                            }
+                            StartVacuum();
                         }
 
                         // go towards closest Numball too just in case
                         NavMeshHit hit;
                         if (NavMesh.SamplePosition(targetNumball.transform.position, out hit, 5f, NavMesh.AllAreas))
                         {
-                            agent.SetDestination(hit.position);
+                            UpdateAgentDestination(hit.position);
                         }
                     }
 
                     // no Numball, so simply patrol instead
                     else
                     {
-                        if (vacuum.IsAbsorbing)
-                        {
-                            StoppedVacuum?.Invoke();
-                            vacuum.StopVacuum();
-                        }
-
-                        agent.SetDestination(patrolDestination);
+                        StopVacuum();
+                        UpdateAgentDestination(patrolDestination);
                     }
 
                     break;
+            }
+
+            // if we have reached our patrol destination, notify the director so that we can get more orders
+            if (agent.remainingDistance < locationReachedThreshold)
+            {
+                PatrolDestinationReached?.Invoke();
             }
 
             // check if we see the player -> start chase
@@ -226,6 +207,29 @@ public class CalculoidAgent : MonoBehaviour
             }
 
             yield return patrolWait;
+        }
+    }
+
+    void UpdateAgentDestination(Vector3 destination)
+    {
+        // before setting destination, calculate if path is reachable
+        NavMeshPath path = new();
+        bool pathFound = agent.CalculatePath(destination, path);
+
+        if (pathFound)
+        {
+            switch (path.status)
+            {
+                // path is reachable, so our destination can be pursued normally
+                case NavMeshPathStatus.PathComplete:
+                    agent.SetDestination(destination);
+                    break;
+
+                // path is blocked, so our destination will be the path blocker instead
+                case NavMeshPathStatus.PathPartial:
+                    agent.SetDestination(path.corners[path.corners.Length - 1]);
+                    break;
+            }
         }
     }
 
@@ -253,7 +257,7 @@ public class CalculoidAgent : MonoBehaviour
             // go to nearest point on NavMesh to the player
             if (NavMesh.SamplePosition(Camera.main.transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
             {
-                agent.SetDestination(hit.position);
+                UpdateAgentDestination(hit.position);
             }
 
             // player visibility makes us more likely to keep chasing
@@ -278,6 +282,24 @@ public class CalculoidAgent : MonoBehaviour
     {
         float chance = chanceToRun * chaseDelay;
         return Chance.Roll(chance);
+    }
+
+    void StartVacuum()
+    {
+        if (!vacuum.IsAbsorbing)
+        {
+            StartedVacuum?.Invoke();
+            vacuum.StartVacuum();
+        }
+    }
+
+    void StopVacuum()
+    {
+        if (vacuum.IsAbsorbing)
+        {
+            StoppedVacuum?.Invoke();
+            vacuum.StopVacuum();
+        }
     }
 
     void StartRunning()
@@ -349,7 +371,6 @@ public class CalculoidAgent : MonoBehaviour
             if (!attackOnCooldown)
             {
                 attackOnCooldown = true;
-                Debug.Log("Attacked");
                 attackRoutine = StartCoroutine(AttackRoutine(player));
             }
         }
@@ -424,7 +445,7 @@ public class CalculoidAgent : MonoBehaviour
     IEnumerator StunRecoveryRoutine()
     {
         // deplete stun overtime
-        while(stunTimer > 0f)
+        while (stunTimer > 0f)
         {
             stunTimer -= Time.deltaTime;
             yield return null;
@@ -437,26 +458,6 @@ public class CalculoidAgent : MonoBehaviour
         // end routine
         stunTimer = 0f;
         stunRoutine = null;
-    }
-
-    Vector3 GetNearbyPosition(Vector3 origin, float maxDistance)
-    {
-        int attempt = 0;
-        while (attempt < 10)
-        {
-            attempt++;
-
-            Vector2 randomOffset = Random.insideUnitCircle * maxDistance;
-            Vector3 randomLocation = new(origin.x + randomOffset.x, origin.y, origin.z + randomOffset.y);
-
-            NavMeshHit hit;
-            if (NavMesh.SamplePosition(randomLocation, out hit, 5f, NavMesh.AllAreas))
-            {
-                return hit.position;
-            }
-        }
-
-        return transform.position;
     }
 
     public void StopToTeleport()
@@ -484,7 +485,7 @@ public class CalculoidAgent : MonoBehaviour
         gameObject.SetActive(true);
 
         // go to the center of the world at first
-        patrolDestination = GetNearbyPosition(Vector3.zero, maxPatrolDistance);
+        // patrolDestination = GetNearbyPosition(Vector3.zero, maxPatrolDistance);
         SetBehavior(Behavior.Patrol);
     }
 

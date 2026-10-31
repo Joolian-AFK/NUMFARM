@@ -37,9 +37,6 @@ public class CalculoidDirector : MonoBehaviour
 
         // no calculoid at the start of the game
         DespawnCalculoid();
-
-        // start guiding the Calculoid
-        GivePatrolHint();
     }
 
     void GivePatrolHint()
@@ -190,6 +187,7 @@ public class CalculoidDirector : MonoBehaviour
         // pick a location of interest and spawn Calculoid there
         Transform spawnTransform = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount));
         calculoid.Spawn(spawnTransform.position);
+        GivePatrolHint();
     }
 
     void DespawnCalculoid()

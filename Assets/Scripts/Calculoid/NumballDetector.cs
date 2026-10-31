@@ -10,7 +10,6 @@ public class NumballDetector : MonoBehaviour
         Numball numball = other.GetComponent<Numball>();
         if (numball != null)
         {
-            Debug.Log("Numball Detected");
             numballs.Add(numball);
         }
     }
@@ -20,7 +19,6 @@ public class NumballDetector : MonoBehaviour
         Numball numball = other.GetComponent<Numball>();
         if (numball != null)
         {
-            Debug.Log("Numball Exited");
             numballs.Remove(numball);
         }
     }

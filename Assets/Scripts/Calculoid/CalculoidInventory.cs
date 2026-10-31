@@ -7,7 +7,6 @@ public class CalculoidInventory : MonoBehaviour
     
     public void Gain(Numball numball)
     {
-        Debug.Log("Gained Numball");
         numballs.Add(numball.Number);
     }
 

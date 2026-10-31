@@ -9,6 +9,7 @@ public class CalculoidAnimator : MonoBehaviour
     public CalculoidMovement movement;
     public Animator animator;
     public Animator vacuumAnimator;         // to animate the vacuum gun of the Calculoid
+    public ParticleSystem vacuumParticles;
     public NavMeshAgent agent;
     public CalculoidFace face;              // control the Calculoid's face
 
@@ -79,11 +80,13 @@ public class CalculoidAnimator : MonoBehaviour
     void PlayVacuum()
     {
         vacuumAnimator.SetBool("Vacuum", true);
+        vacuumParticles.Play();
     }
 
     void StopVacuum()
     {
         vacuumAnimator.SetBool("Vacuum", false);
+        vacuumParticles.Stop();
     }
 
     void StopRun()

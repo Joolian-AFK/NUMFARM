@@ -71,11 +71,11 @@ public class PlayerVacuum : MonoBehaviour
 
                 // raycast in a randomized cone and detect Numballs
                 RaycastHit hit;
-                raycastDirection = playerCamera.forward + Random.onUnitSphere * vacuumSpread;
+                raycastDirection = (playerCamera.forward + Random.onUnitSphere * vacuumSpread).normalized;
                 Physics.Raycast(playerCamera.position, raycastDirection, out hit, vacuumDistance, numballLayer);
 
                 // uncomment this to check how the cone looks occurs
-                // Debug.DrawRay(playerCamera.position, (playerCamera.forward + Random.onUnitSphere * vacuumSpread) * vacuumDistance, Color.red, 0.1f);
+                Debug.DrawRay(playerCamera.position, raycastDirection * vacuumDistance, Color.red, 0.1f);
 
                 // checklist
                 if (hit.collider == null) return;       // check if we have hit Numball
