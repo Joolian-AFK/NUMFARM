@@ -24,7 +24,7 @@ public class Numball : MonoBehaviour
     MaterialPropertyBlock material;
 
     // state variables
-    public bool Grabbable {get; private set;}
+    public bool Absorbable {get; private set;}
 
     void Awake()
     {
@@ -39,12 +39,12 @@ public class Numball : MonoBehaviour
         SetNumber(number);
         Push(direction, force);
 
-        Grabbable = true;
+        Absorbable = true;
     }
 
     public void Despawn()
     {
-        Grabbable = false;
+        Absorbable = false;
         gameObject.SetActive(false);
     }
 
@@ -86,7 +86,7 @@ public class Numball : MonoBehaviour
     // when Numball needs to get absorbed by something (like vacuum gun or places in the map)
     public void Absorb(Transform destination, float duration = 1f)
     {
-        Grabbable = false;
+        Absorbable = false;
         SetPhysics(false);
 
         if (scaleRoutine != null) StopCoroutine(scaleRoutine);

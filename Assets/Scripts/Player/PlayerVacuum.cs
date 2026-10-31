@@ -24,9 +24,9 @@ public class PlayerVacuum : MonoBehaviour
     public LayerMask obstructionLayer;          // to check if numball is obstructed by terrain or walls
 
     [Header("ATTRIBUTES")]
-    public float vacuumDistance = 10f;          // distance of vacuum raycast
+    public float vacuumDistance = 15f;          // distance of vacuum raycast
     public float vacuumSpread = 0.125f;         // vacuum will cover this spread
-    public float ejectForce = 25f;              // how fast the ball is shot out
+    public float ejectForce = 50f;              // how fast the ball is shot out
     public float verticalForce = 2.5f;          // add a slight vertical arc to the ball's movement
 
     [Header("ANIMATION")]
@@ -82,7 +82,7 @@ public class PlayerVacuum : MonoBehaviour
                 if (IsObstructed(hit.point)) return;    // check if numball is obstructed 
 
                 Numball numball = hit.transform.GetComponent<Numball>();
-                if (!numball.Grabbable) return;         // check if Numball itself is grabbable
+                if (!numball.Absorbable) return;         // check if Numball itself is grabbable
 
                 // now absorb numball into our inventory
                 numball.Absorb(vacuumEnd, absorbAnimationDuration);

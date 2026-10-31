@@ -7,10 +7,12 @@ public class CalculoidAgent : MonoBehaviour
     [Header("REFERENCES")]
     public NavMeshAgent agent;
     public CalculoidMovement movement;
+    public CalculoidVacuum vacuum;
     public CalculoidHealth health;
     public CalculoidVision vision;
     public CalculoidStamina stamina;
     public CalculoidTeleport teleport;
+    public NumballDetector detector;
 
     public float normalTurnSpeed = 120f;            // how quickly Calculoid rotates
 
@@ -62,12 +64,15 @@ public class CalculoidAgent : MonoBehaviour
     public event System.Action StoppedCrash;
     public event System.Action StartedRun;
     public event System.Action StoppedRun;
+    public event System.Action StartedVacuum;
+    public event System.Action StoppedVacuum;
     public event System.Action Attacked;
     public event System.Action RecoveredFromAttack;
     public event System.Action Despawned;
+    public event System.Action PatrolDestinationReached;
 
     // main behaviors
-    enum Behavior 
+    public enum Behavior 
     { 
         Inactive,           // when day has not begun yet
         Patrol,             // roam around the map
@@ -75,14 +80,25 @@ public class CalculoidAgent : MonoBehaviour
         Crash               // health is depleted, so teleport away
     }
 
+    public enum PatrolBehavior
+    {
+        Search,             // search for player
+        Collect             // focus on collecting Numballs
+    }
+
     Behavior behavior = Behavior.Inactive;
     Coroutine behaviorRoutine;                  // the current behavior running
 
-    public void ReceiveHint(Vector3 hintedLocation)
+    PatrolBehavior patrolBehavior = PatrolBehavior.Collect;
+
+    // Director influences behavior of Calculoid during Patrol
+    public void ReceiveHint(Vector3 hintedLocation, PatrolBehavior behaviorSuggested)
     {
         // keep the patrol location closest to player / discard hint if unnecessary
-        if (Vector3.Distance(hintedLocation, Camera.main.transform.position) < Vector3.Distance(patrolDestination, Camera.main.transform.position))
-            patrolDestination = hintedLocation;
+        //if (Vector3.Distance(hintedLocation, Camera.main.transform.position) < Vector3.Distance(patrolDestination, Camera.main.transform.position))
+        
+        patrolDestination = hintedLocation;
+        patrolBehavior = behaviorSuggested;
     }
 
     void SetBehavior(Behavior newBehavior)
@@ -94,9 +110,12 @@ public class CalculoidAgent : MonoBehaviour
         switch (behavior)
         {
             case Behavior.Chase:
+                if (IsRunning()) StopRunning();
                 StoppedChase?.Invoke();
                 break;
+
             case Behavior.Patrol:
+                if (vacuum.IsAbsorbing) vacuum.StopVacuum();
                 StoppedPatrol?.Invoke();
                 break;
 
@@ -139,15 +158,66 @@ public class CalculoidAgent : MonoBehaviour
             // do nothing while stunned
             while (IsStunned()) yield return null;
 
-            // if we have reached patrol destination, roll dice to move to next spot
-            if (agent.remainingDistance < locationReachedThreshold)
+            switch(patrolBehavior)
             {
-                float chance = chanceToSwitchPatrol * patrolDelay;
-                if (Chance.Roll(chance))
-                    patrolDestination = GetNearbyPosition(transform.position, maxPatrolDistance);
-            }
+                case PatrolBehavior.Search:
 
-            agent.SetDestination(patrolDestination);
+                    // if we have reached patrol destination, notify the director so that we can get more orders
+                    if (agent.remainingDistance < locationReachedThreshold)
+                    {
+                        //float chance = chanceToSwitchPatrol * patrolDelay;
+                        //if (Chance.Roll(chance))
+                        //    patrolDestination = GetNearbyPosition(transform.position, maxPatrolDistance);
+
+                        // get director to give us a new hint
+                        PatrolDestinationReached?.Invoke();
+                    }
+
+                    else
+                    {
+                        agent.SetDestination(patrolDestination);
+                    }
+
+                    break;
+
+                // HOW DO WE GET THIS GUY TO COLLECT BALLS?????????
+                case PatrolBehavior.Collect:
+
+                    Numball targetNumball = detector.GetClosestNumball(transform.position);
+                    if (targetNumball != null)
+                    {
+                        // absorb closest Numball
+                        if (Vector3.Distance(targetNumball.transform.position, vacuum.raycastOrigin.position) < vacuum.vacuumDistance)
+                        {
+                            if (!vacuum.IsAbsorbing)
+                            {
+                                StartedVacuum?.Invoke();
+                                vacuum.StartVacuum();
+                            }
+                        }
+
+                        // go towards closest Numball too just in case
+                        NavMeshHit hit;
+                        if (NavMesh.SamplePosition(targetNumball.transform.position, out hit, 5f, NavMesh.AllAreas))
+                        {
+                            agent.SetDestination(hit.position);
+                        }
+                    }
+
+                    // no Numball, so simply patrol instead
+                    else
+                    {
+                        if (vacuum.IsAbsorbing)
+                        {
+                            StoppedVacuum?.Invoke();
+                            vacuum.StopVacuum();
+                        }
+
+                        agent.SetDestination(patrolDestination);
+                    }
+
+                    break;
+            }
 
             // check if we see the player -> start chase
             if (vision.IsPlayerSeen)
@@ -197,17 +267,11 @@ public class CalculoidAgent : MonoBehaviour
             else
             {
                 chaseRetentionTimer -= chaseDelay;
-                if (chaseRetentionTimer <= 0f) StopChaseToPatrol();
+                if (chaseRetentionTimer <= 0f) SetBehavior(Behavior.Patrol);
             }
 
             yield return chaseWait;
         }
-    }
-
-    void StopChaseToPatrol()
-    {
-        StopRunning();
-        SetBehavior(Behavior.Patrol);
     }
 
     bool RollToRun()
@@ -253,7 +317,10 @@ public class CalculoidAgent : MonoBehaviour
     // called when Calculoid loses all of its health
     public void Crash()
     {
-        SetBehavior(Behavior.Crash);
+        if (behavior != Behavior.Crash)
+        {
+            SetBehavior(Behavior.Crash);
+        }        
     }
 
     IEnumerator CrashRoutine()
@@ -328,25 +395,28 @@ public class CalculoidAgent : MonoBehaviour
 
     public void HitByNumball(Numball numball)
     {
-        // lose health
-        int healthLost = numball.Number;
-        health.LoseHealth(healthLost);
-
         // get stunned briefly
         float stunDuration = numball.Number * numballToStunMult;        
         Stun(stunDuration);
+
+        // lose health
+        int healthLost = numball.Number;
+        health.LoseHealth(healthLost);
     }
 
     public void Stun(float duration)
     {
         if (!CanBeStunned()) return;
 
+        // interrupt any running
+        if (IsRunning()) StopRunning();
+
         // apply stun
         stunTimer += duration;
         movement.AddRestriction(CalculoidMovement.Restriction.Stun);
         Stunned?.Invoke();
 
-        // recover from stun
+        // recover from stun later
         if (stunRoutine == null)
             stunRoutine = StartCoroutine(StunRecoveryRoutine());
     }

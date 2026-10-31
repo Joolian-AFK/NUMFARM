@@ -14,9 +14,20 @@ public class CalculoidDirector : MonoBehaviour
 
     [Header("ATTRIBUTES")]
     public Vector2 hintDelayRange = new(15f, 30f);      // how long it takes for each hint given to the Calculoid
-    public float maxHintErrorDistance = 100f;           // how far the hinted location can be from the player
+    public float maxHintErrorDistance = 50f;            // how far the hinted location can be from the player
     public float minPlayerDistanceFromSpawn = 100f;     // how far Calculoid needs to teleport after a crash
     int hintAttempts = 10;
+
+    Coroutine patrolHintRoutine;
+
+    // all kinds of hints that the director can give to the Calculoid
+    enum Hint
+    {
+        PlayerWhereabouts,          // lead Calculoid towards the player
+        //PlayerNearArea,             // lead Calculoid to an area near the player
+        CollectNumballsNearby,      // lead Calculoid to a nearby generator
+        CollectNumballsNearPlayer   // lead Calculoid to a generator near the player
+    }
 
     void Start()
     {
@@ -27,39 +38,149 @@ public class CalculoidDirector : MonoBehaviour
         // no calculoid at the start of the game
         DespawnCalculoid();
 
-        // start permanent hint routines
-        StartCoroutine(PatrolHintRoutine());
+        // start guiding the Calculoid
+        GivePatrolHint();
+    }
+
+    void GivePatrolHint()
+    {
+        if (patrolHintRoutine != null) StopCoroutine(patrolHintRoutine);
+        patrolHintRoutine = StartCoroutine(PatrolHintRoutine());
     }
 
     IEnumerator PatrolHintRoutine()
     {
         while(true)
         {
+            // do nothing if not patrolling
+            if (!calculoid.IsPatrolling())
+            {
+                yield return new WaitForSeconds(1);
+                continue;
+            }
+
+            // apply random hint
+            Hint hint = RollHint();
+
+            switch(hint)
+            {
+                // go towards player
+                case Hint.PlayerWhereabouts:
+                    PlayerLocationHint();
+                    break;
+
+                //case Hint.PlayerNearArea:
+                //    break;
+
+                case Hint.CollectNumballsNearby:
+                    CollectNearbyNumballsHint();
+                    break;
+
+                case Hint.CollectNumballsNearPlayer:
+                    CollectNumballsNearPlayerHint();
+                    break;
+            }
+
             // wait random duration
             yield return new WaitForSeconds(Random.Range(hintDelayRange.x, hintDelayRange.y));
+        }
+    }
 
-            // do nothing if not patrolling
-            if (!calculoid.IsPatrolling()) continue;
+    Hint RollHint()
+    {
+        // get random hint
+        System.Array hints = System.Enum.GetValues(typeof(Hint));
+        return (Hint) hints.GetValue(Random.Range(0, hints.Length));
+    }
 
-            Vector3 positionNearPlayer;
-            int attempts = 0;
+    void PlayerLocationHint()
+    {
+        int attempts = 0;
 
-            while (attempts < hintAttempts)
+        while (attempts < hintAttempts)
+        {
+            attempts++;
+
+            // get random position around the player
+            Vector3 randomLocation = player.GetPosition() + Random.Range(-maxHintErrorDistance, maxHintErrorDistance) * Random.insideUnitSphere;
+            randomLocation.y = player.GetPosition().y;
+
+            // check if position is valid
+            NavMeshHit hit;
+            if (NavMesh.SamplePosition(randomLocation, out hit, 5f, NavMesh.AllAreas))
             {
-                attempts++;
+                calculoid.ReceiveHint(hit.position, CalculoidAgent.PatrolBehavior.Search);
+                return;
+            }
+        }
+    }
 
-                // get random position around the player
-                Vector3 randomLocation = player.GetPosition() + Random.Range(-maxHintErrorDistance, maxHintErrorDistance) * Random.insideUnitSphere;
-                randomLocation.y = player.GetPosition().y;
+    void CollectNearbyNumballsHint()
+    {
+        int attempts = 0;
 
-                // check if position is valid
-                NavMeshHit hit;
-                if (NavMesh.SamplePosition(randomLocation, out hit, 5f, NavMesh.AllAreas))
-                {
-                    positionNearPlayer = hit.position;
-                    calculoid.ReceiveHint(positionNearPlayer);
-                    break;
-                }
+        // select closest generator
+        float closestDistance = Mathf.Infinity;
+        NumballGenerator closestGenerator = null;
+        foreach(NumballGenerator generator in allGenerators)
+        {
+            float distance = (generator.transform.position - calculoid.transform.position).sqrMagnitude;
+            if (distance < closestDistance)
+            {
+                closestGenerator = generator;
+                closestDistance = distance;
+            }
+        }
+
+        while (attempts < hintAttempts)
+        {
+            attempts++;
+
+            // get random position around the generator
+            Vector3 randomLocation = closestGenerator.transform.position + Random.Range(-maxHintErrorDistance, maxHintErrorDistance) * Random.insideUnitSphere;
+            randomLocation.y = closestGenerator.transform.position.y;
+
+            // check if position is valid
+            NavMeshHit hit;
+            if (NavMesh.SamplePosition(randomLocation, out hit, 5f, NavMesh.AllAreas))
+            {
+                calculoid.ReceiveHint(hit.position, CalculoidAgent.PatrolBehavior.Collect);
+                return;
+            }
+        }
+    }
+
+    void CollectNumballsNearPlayerHint()
+    {
+        int attempts = 0;
+
+        // select closest generator to player
+        float closestDistance = Mathf.Infinity;
+        NumballGenerator closestGenerator = null;
+        foreach (NumballGenerator generator in allGenerators)
+        {
+            float distance = (generator.transform.position - player.transform.position).sqrMagnitude;
+            if (distance < closestDistance)
+            {
+                closestGenerator = generator;
+                closestDistance = distance;
+            }
+        }
+
+        while (attempts < hintAttempts)
+        {
+            attempts++;
+
+            // get random position around the generator
+            Vector3 randomLocation = closestGenerator.transform.position + Random.Range(-maxHintErrorDistance, maxHintErrorDistance) * Random.insideUnitSphere;
+            randomLocation.y = closestGenerator.transform.position.y;
+
+            // check if position is valid
+            NavMeshHit hit;
+            if (NavMesh.SamplePosition(randomLocation, out hit, 5f, NavMesh.AllAreas))
+            {
+                calculoid.ReceiveHint(hit.position, CalculoidAgent.PatrolBehavior.Collect);
+                return;
             }
         }
     }
@@ -90,6 +211,6 @@ public class CalculoidDirector : MonoBehaviour
         teleport.Teleport(teleportLocation);
     }
 
-    void OnEnable() { clock.DayStarted += SpawnCalculoid; clock.DayEnded += DespawnCalculoid; calculoid.StoppedCrash += TeleportAway; }
-    void OnDisable() { clock.DayStarted -= SpawnCalculoid; clock.DayEnded -= DespawnCalculoid; calculoid.StoppedCrash -= TeleportAway; }
+    void OnEnable() { clock.DayStarted += SpawnCalculoid; clock.DayEnded += DespawnCalculoid; calculoid.StoppedCrash += TeleportAway; calculoid.PatrolDestinationReached += GivePatrolHint; }
+    void OnDisable() { clock.DayStarted -= SpawnCalculoid; clock.DayEnded -= DespawnCalculoid; calculoid.StoppedCrash -= TeleportAway; calculoid.PatrolDestinationReached -= GivePatrolHint; }
 }

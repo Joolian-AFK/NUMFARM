@@ -18,15 +18,15 @@ public class CalculoidTeleport : MonoBehaviour
     public float teleportOffset = 25f;
     public float minDistanceFromPlayer = 25f;       // guards against teleporting on top of the player
 
-    Coroutine teleportRoutine;
-    Coroutine randomTeleportRoutine;
-    Coroutine teleportRollRoutine;
+    Coroutine forcedTeleportRoutine;                // forced teleport
+    Coroutine randomTeleportRoutine;                // to teleport at random
+    Coroutine rollRoutine;                          // to ROLL for teleport
 
     // called to set the frequency of teleports whenever we switch from patrol to chase, and viceversa
     void RefreshTeleportRoll()
     {
-        if (teleportRollRoutine != null) StopCoroutine(teleportRollRoutine);
-        teleportRollRoutine = StartCoroutine(RandomTeleportRollRoutine());
+        if (rollRoutine != null) StopCoroutine(rollRoutine);
+        rollRoutine = StartCoroutine(RandomTeleportRollRoutine());
     }
 
     // forced teleport to be called by other scripts
@@ -36,8 +36,8 @@ public class CalculoidTeleport : MonoBehaviour
         NavMeshHit hit;
         if (NavMesh.SamplePosition(teleportDestination, out hit, 5f, NavMesh.AllAreas))
         {
-            if (teleportRoutine != null) StopCoroutine(teleportRoutine);
-            teleportRoutine = StartCoroutine(TeleportRoutine(hit.position));
+            if (forcedTeleportRoutine != null) StopCoroutine(forcedTeleportRoutine);
+            forcedTeleportRoutine = StartCoroutine(ForcedTeleportRoutine(hit.position));
         }
         else
         {
@@ -45,7 +45,7 @@ public class CalculoidTeleport : MonoBehaviour
         }
     }
 
-    IEnumerator TeleportRoutine(Vector3 teleportDestination)
+    IEnumerator ForcedTeleportRoutine(Vector3 teleportDestination)
     {
         calculoid.StopToTeleport();
         teleportParticles.Play();                                           // teleport animation
@@ -123,7 +123,7 @@ public class CalculoidTeleport : MonoBehaviour
         }
 
         // finally, end routine
-        teleportRoutine = null;
+        randomTeleportRoutine = null;
     }
 
     // roll to teleport each time
@@ -154,7 +154,8 @@ public class CalculoidTeleport : MonoBehaviour
     }
 
     void OnDisable() 
-    { 
+    {
+        rollRoutine = null;
         calculoid.StartedChase -= RefreshTeleportRoll; 
         calculoid.StartedPatrol -= RefreshTeleportRoll; 
     }

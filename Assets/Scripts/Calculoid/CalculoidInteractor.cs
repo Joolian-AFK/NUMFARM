@@ -14,7 +14,7 @@ public class CalculoidInteractor : MonoBehaviour
 
     HashSet<Interactable> interactablesInRange = new();
 
-    void Start()
+    void OnEnable()
     {
         StartCoroutine(InteractionRoutine());
     }

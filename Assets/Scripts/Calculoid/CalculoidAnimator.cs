@@ -13,7 +13,8 @@ public class CalculoidAnimator : MonoBehaviour
     public CalculoidFace face;              // control the Calculoid's face
 
     [Header("ATTRIBUTES")]
-    public float animationDelay = 0.1f;     // feeding animator only some times
+    public float animationDelay = 0.1f;                                 // feeding animator only some times
+    public float[] animatorSpeeds = {0f, 1f, 1f, 1f, 1f, 1f, 2f };      // pick at random between these speeds every animation tick
 
     IEnumerator AnimatorRoutine()
     {
@@ -24,6 +25,9 @@ public class CalculoidAnimator : MonoBehaviour
             // always feed how fast agent is going
             float velocity = agent.velocity.magnitude / movement.normalSpeed;
             animator.SetFloat("Velocity", velocity);
+
+            // randomly set animator speed to make this thing look absolutely broken
+            animator.speed = animatorSpeeds[Random.Range(0, animatorSpeeds.Length)];
 
             // now wait
             yield return wait;
@@ -62,6 +66,26 @@ public class CalculoidAnimator : MonoBehaviour
         face.SetText(face.runFace);
     }
 
+    void PlayAim()
+    {
+        vacuumAnimator.SetBool("Aim", true);
+    }
+
+    void StopAim()
+    {
+        vacuumAnimator.SetBool("Aim", false);
+    }
+
+    void PlayVacuum()
+    {
+        vacuumAnimator.SetBool("Vacuum", true);
+    }
+
+    void StopVacuum()
+    {
+        vacuumAnimator.SetBool("Vacuum", false);
+    }
+
     void StopRun()
     {
         face.SetText(face.chaseFace);
@@ -93,6 +117,8 @@ public class CalculoidAnimator : MonoBehaviour
         calculoid.StartedCrash += PlayCrash;
         calculoid.StoppedCrash += StopCrash;
         calculoid.Attacked += PlayAttack;
+        calculoid.StartedVacuum += PlayVacuum;
+        calculoid.StoppedVacuum += StopVacuum;
 
         // restart animation routine
         StartCoroutine(AnimatorRoutine());
@@ -109,5 +135,7 @@ public class CalculoidAnimator : MonoBehaviour
         calculoid.StartedCrash -= PlayCrash;
         calculoid.StoppedCrash -= StopCrash;
         calculoid.Attacked -= PlayAttack;
+        calculoid.StartedVacuum -= PlayVacuum;
+        calculoid.StoppedVacuum -= StopVacuum;
     }
 }

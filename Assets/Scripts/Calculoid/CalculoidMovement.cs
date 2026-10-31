@@ -8,9 +8,9 @@ public class CalculoidMovement : MonoBehaviour
     public NavMeshAgent agent;      // to control speed and movement of agent
 
     [Header("SPEEDS")]
-    public float normalSpeed = 7.5f;                // speed while walking without consuming stamina
-    public float vacuumSpeed = 5f;                  // speed while using vacuum
-    public float runSpeed = 12.5f;                  // speed while using stamina to move
+    public float normalSpeed = 10f;                 // speed while walking without consuming stamina
+    public float vacuumSpeed = 7.5f;                // speed while using vacuum
+    public float runSpeed = 20f;                    // speed while using stamina to move
     public float speedToAcceleration = 1.5f;        // deriving acceleration of agent from any speed
 
     // how are we moving? Used to determine how fast Calculoid should go
