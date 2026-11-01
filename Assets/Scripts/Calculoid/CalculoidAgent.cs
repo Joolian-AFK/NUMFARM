@@ -29,7 +29,7 @@ public class CalculoidAgent : MonoBehaviour
     Coroutine runRoutine;
 
     [Header("ATTACK")]
-    public float attackCooldownDuration = 2.0f;
+    public float attackCooldownDuration = 3.0f;
     public float attackTurnSpeed = 2400f;           // massive turning speed for when we need to attack
     bool attackOnCooldown = false;
     Coroutine attackRoutine;
@@ -96,13 +96,16 @@ public class CalculoidAgent : MonoBehaviour
         //if (Vector3.Distance(hintedLocation, Camera.main.transform.position) < Vector3.Distance(patrolDestination, Camera.main.transform.position))
         
         patrolDestination = hintedLocation;
-        patrolBehavior = behaviorSuggested;
+        SetPatrolBehavior(behaviorSuggested);
     }
 
     void SetBehavior(Behavior newBehavior)
     {
         // stop current behavior
         if (behaviorRoutine != null) StopCoroutine(behaviorRoutine);
+
+        // clean up vacuum
+        StopVacuum();
 
         // clean up current behavior
         switch (behavior)
@@ -113,12 +116,12 @@ public class CalculoidAgent : MonoBehaviour
                 break;
 
             case Behavior.Patrol:
-                if (vacuum.IsAbsorbing) vacuum.StopVacuum();
                 StoppedPatrol?.Invoke();
                 break;
 
             case Behavior.Crash:
                 StoppedCrash?.Invoke();
+                health.UpgradeMaxHealth();
                 health.SetHealth(health.maxHealth);
                 movement.RemoveRestriction(CalculoidMovement.Restriction.Crash);
                 break;
@@ -140,6 +143,22 @@ public class CalculoidAgent : MonoBehaviour
                 behaviorRoutine = StartCoroutine(CrashRoutine());
                 break;
         }
+    }
+
+    void SetPatrolBehavior(PatrolBehavior newPatrolBehavior)
+    {
+        // clean up previous behavior
+        if (patrolBehavior == PatrolBehavior.Collect) StopVacuum();
+
+        patrolBehavior = newPatrolBehavior;
+    }
+
+    void ResetState()
+    {
+        StopVacuum();
+        FinishAttack();
+        StopRunning();
+        EndStun();
     }
 
     IEnumerator PatrolRoutine()
@@ -170,11 +189,11 @@ public class CalculoidAgent : MonoBehaviour
                     Numball targetNumball = detector.GetClosestNumball(transform.position);
                     if (targetNumball != null)
                     {
+                        bool inVacuumRange = Vector3.Distance(targetNumball.transform.position, vacuum.raycastOrigin.position) < vacuum.vacuumDistance;
+
                         // absorb closest Numball
-                        if (Vector3.Distance(targetNumball.transform.position, vacuum.raycastOrigin.position) < vacuum.vacuumDistance)
-                        {
-                            StartVacuum();
-                        }
+                        if (inVacuumRange) StartVacuum();
+                        else StopVacuum();
 
                         // go towards closest Numball too just in case
                         NavMeshHit hit;
@@ -353,7 +372,7 @@ public class CalculoidAgent : MonoBehaviour
 
         yield return new WaitForSeconds(Chance.RandomInRange(crashDurationRange));
 
-        // only now do we switch behavior
+        // only now do we switch behavior back
         SetBehavior(Behavior.Patrol);
     }
 
@@ -383,17 +402,17 @@ public class CalculoidAgent : MonoBehaviour
         agent.angularSpeed = attackTurnSpeed;                               // crank up turning speed to make a quick turn
 
         player.LoseHealth(touchDamage);                                     // player loses health
-        movement.AddRestriction(CalculoidMovement.Restriction.Attack);    // force Calculoid to stand still
+        movement.AddRestriction(CalculoidMovement.Restriction.Attack);      // force Calculoid to stand still
 
         // wait briefly
-        yield return new WaitForSeconds(attackCooldownDuration * 0.5f);
+        yield return new WaitForSeconds(attackCooldownDuration * 0.75f);
 
         // movement allowed again
         movement.RemoveRestriction(CalculoidMovement.Restriction.Attack);
         agent.angularSpeed = normalTurnSpeed;
 
         // wait for full attack cooldown to end
-        yield return new WaitForSeconds(attackCooldownDuration * 0.5f);
+        yield return new WaitForSeconds(attackCooldownDuration * 0.25f);
 
         // now we can attack again
         FinishAttack();
@@ -432,6 +451,9 @@ public class CalculoidAgent : MonoBehaviour
         // interrupt any running
         if (IsRunning()) StopRunning();
 
+        // immediately trigger chase
+        if (IsPatrolling()) SetBehavior(Behavior.Chase);
+
         // apply stun
         stunTimer += duration;
         movement.AddRestriction(CalculoidMovement.Restriction.Stun);
@@ -451,13 +473,23 @@ public class CalculoidAgent : MonoBehaviour
             yield return null;
         }
 
-        // remove stun
-        movement.RemoveRestriction(CalculoidMovement.Restriction.Stun);
-        RecoveredFromStun?.Invoke();
+        EndStun();
+    }
 
-        // end routine
-        stunTimer = 0f;
-        stunRoutine = null;
+    void EndStun()
+    {
+        if (stunRoutine != null)
+        {
+            StopCoroutine(stunRoutine);
+            stunRoutine = null;
+
+            // remove stun
+            movement.RemoveRestriction(CalculoidMovement.Restriction.Stun);
+            RecoveredFromStun?.Invoke();
+
+            // end routine
+            stunTimer = 0f;
+        }
     }
 
     public void StopToTeleport()
@@ -473,9 +505,11 @@ public class CalculoidAgent : MonoBehaviour
     // disable calculoid from the game
     public void Despawn()
     {
-        Despawned?.Invoke();
+        ResetState();
 
+        Despawned?.Invoke();
         SetBehavior(Behavior.Inactive);
+
         gameObject.SetActive(false);
     }
 

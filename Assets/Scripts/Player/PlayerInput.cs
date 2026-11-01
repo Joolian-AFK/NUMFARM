@@ -106,4 +106,14 @@ public class PlayerInput : MonoBehaviour
         else if (context.canceled)
             SecondaryReleased?.Invoke();
     }
+
+    public void OnRestart(InputAction.CallbackContext context)
+    {
+        RestartGame.Instance.Restart();
+    }
+
+    public void OnPause(InputAction.CallbackContext context)
+    {
+        Pause.Instance.Toggle();
+    }
 }

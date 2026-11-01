@@ -1,12 +1,8 @@
+#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
-
-
-// to save the scene after instantiating vegetation
-#if UNITY_EDITOR
 using UnityEditor.SceneManagement;
-#endif
 
 public class TerrainGenerator : MonoBehaviour
 {
@@ -210,8 +206,7 @@ public class TerrainGenerator : MonoBehaviour
 
     void PromptToSave()
     {
-        #if UNITY_EDITOR
         EditorSceneManager.MarkSceneDirty(gameObject.scene);
-        #endif
     }
 }
+#endif

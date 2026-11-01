@@ -132,7 +132,7 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    bool IsGrounded()
+    public bool IsGrounded()
     {
         return Physics.Raycast(feet.position, Vector3.down, groundDistanceToJump, groundLayer);
     }

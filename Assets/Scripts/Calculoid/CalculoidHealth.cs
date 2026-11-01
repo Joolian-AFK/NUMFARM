@@ -35,6 +35,12 @@ public class CalculoidHealth : MonoBehaviour
         UpdateText();
     }
 
+    public void UpgradeMaxHealth()
+    {
+        maxHealth += maxHealth / 2;
+        UpdateText();
+    }
+
     void UpdateText()
     {
         healthText.text = $"Health: {health}";

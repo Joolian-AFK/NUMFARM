@@ -25,7 +25,7 @@ public class PlayerAnimator : MonoBehaviour
         velocity = horizontalVelocity.magnitude / player.speed;
         animator.SetFloat("Velocity", velocity);
         animator.SetFloat("Speed", velocity + 0.5f);                    // this speeds up walking and running animation based on speed
-        animator.SetFloat("Vertical", player.body.linearVelocity.y);
+        animator.SetBool("Grounded", player.IsGrounded());
     }
 
     // needs to be triggered separately

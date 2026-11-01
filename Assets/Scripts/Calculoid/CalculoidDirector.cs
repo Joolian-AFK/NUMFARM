@@ -201,7 +201,7 @@ public class CalculoidDirector : MonoBehaviour
             teleportLocation = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount)).position;
         }
 
-        teleport.Teleport(teleportLocation);
+        teleport.InstantTeleport(teleportLocation);
     }
 
     void OnEnable() { clock.DayStarted += SpawnCalculoid; clock.DayEnded += DespawnCalculoid; calculoid.StoppedCrash += TeleportAway; calculoid.PatrolDestinationReached += GivePatrolHint; }

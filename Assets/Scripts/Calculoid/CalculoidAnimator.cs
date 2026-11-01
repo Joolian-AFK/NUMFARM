@@ -14,8 +14,8 @@ public class CalculoidAnimator : MonoBehaviour
     public CalculoidFace face;              // control the Calculoid's face
 
     [Header("ATTRIBUTES")]
-    public float animationDelay = 0.1f;                                 // feeding animator only some times
-    public float[] animatorSpeeds = {0f, 1f, 1f, 1f, 1f, 1f, 2f };      // pick at random between these speeds every animation tick
+    public float animationDelay = 0.1f;                                             // feeding animator only some times
+    public float[] animatorSpeeds = {0f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 2f };      // pick at random between these speeds every animation tick
 
     IEnumerator AnimatorRoutine()
     {

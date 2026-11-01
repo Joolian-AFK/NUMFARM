@@ -29,6 +29,21 @@ public class CalculoidTeleport : MonoBehaviour
         rollRoutine = StartCoroutine(RandomTeleportRollRoutine());
     }
 
+    // forced instant teleport
+    public void InstantTeleport(Vector3 teleportDestination)
+    {
+        // validate teleport destination
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(teleportDestination, out hit, 5f, NavMesh.AllAreas))
+        {
+            calculoid.agent.Warp(teleportDestination);
+        }
+        else
+        {
+            Debug.LogError("Calculoid teleport destination wasn't valid. This should not occur.");
+        }
+    }
+
     // forced teleport to be called by other scripts
     public void Teleport(Vector3 teleportDestination)
     {

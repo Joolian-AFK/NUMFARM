@@ -11,6 +11,12 @@ public class PlayerHealth : MonoBehaviour
     // to update UI
     public event Action<int, int> HealthChanged;
 
+    void Start()
+    {
+        Health = maxHealth;
+        HealthChanged?.Invoke(Health, maxHealth);
+    }
+
     public void LoseHealth(int damage)
     {
         Health -= damage;
@@ -19,7 +25,6 @@ public class PlayerHealth : MonoBehaviour
             Health = 0;
 
             // TODO: DIE IN THE FUTURE
-            Debug.Log("DEAD");
         }
 
         HealthChanged?.Invoke(Health, maxHealth);

@@ -15373,7 +15373,8 @@ MonoBehaviour:
   clock: {fileID: 0}
   calculoidSpawnParent: {fileID: 0}
   hintDelayRange: {x: 15, y: 30}
-  maxHintErrorDistance: 100
+  maxPlayerErrorDistance: 50
+  maxGeneratorErrorDistance: 25
   minPlayerDistanceFromSpawn: 100
 --- !u!1 &3353155656434936868
 GameObject:
@@ -32124,7 +32125,7 @@ MonoBehaviour:
   runDurationRange: {x: 2.5, y: 5}
   locationReachedThreshold: 1
   chaseRetentionTime: 5
-  attackCooldownDuration: 2
+  attackCooldownDuration: 3
   attackTurnSpeed: 2400
   crashDurationRange: {x: 10, y: 10}
   chanceToRun: 0.2
@@ -32171,6 +32172,9 @@ MonoBehaviour:
   animationDelay: 0.1
   animatorSpeeds:
   - 0
+  - 1
+  - 1
+  - 1
   - 1
   - 1
   - 1
