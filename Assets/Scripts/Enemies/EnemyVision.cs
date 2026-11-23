@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class CalculoidVision : MonoBehaviour
+public class EnemyVision : MonoBehaviour
 {
     [Header("DEPENDENCIES")]
     public Transform raycastOrigin;

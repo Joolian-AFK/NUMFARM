@@ -2,13 +2,15 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class CalculoidDirector : MonoBehaviour
+public class Director : MonoBehaviour
 {
     [Header("REFERENCES")]
     public CalculoidAgent calculoid;                    // to direct the Calculoid somewhere
     public CalculoidTeleport teleport;                  // to teleport Calculoid into places
     public Clock clock;                                 // to manipulate Calculoid at specific day times
     public Transform calculoidSpawnParent;              // where the Calculoid can spawn
+    public NubbieAgent[] nubbies;                       // Nubbies in the map
+
     PlayerMovement player;                              // aware of where player is
     NumballGenerator[] allGenerators;                   // aware of all generators in the map
 
@@ -19,7 +21,7 @@ public class CalculoidDirector : MonoBehaviour
     public float minPlayerDistanceFromSpawn = 100f;     // how far Calculoid needs to teleport after a crash
     int hintAttempts = 10;
 
-    Coroutine patrolHintRoutine;
+    Coroutine calculoidHintRoutine;
 
     // all kinds of hints that the director can give to the Calculoid
     enum Hint
@@ -36,17 +38,23 @@ public class CalculoidDirector : MonoBehaviour
         player = FindAnyObjectByType<PlayerMovement>();
         allGenerators = FindObjectsByType<NumballGenerator>(FindObjectsSortMode.None);
 
-        // no calculoid at the start of the game
-        DespawnCalculoid();
+        // no enemies at the start of the game
+        DespawnEnemies();
     }
 
-    void GivePatrolHint()
+    void CalculoidSuggestPatrol()
     {
-        if (patrolHintRoutine != null) StopCoroutine(patrolHintRoutine);
-        patrolHintRoutine = StartCoroutine(PatrolHintRoutine());
+        if (calculoidHintRoutine != null) StopCoroutine(calculoidHintRoutine);
+        calculoidHintRoutine = StartCoroutine(CalculoidHintRoutine());
     }
 
-    IEnumerator PatrolHintRoutine()
+    void RedirectNubbie(NubbieAgent nubbie)
+    {
+        Vector3 patrolLocation = GetClosestGeneratorTo(calculoid.transform.position).transform.position;
+        nubbie.SuggestPatrol(patrolLocation);
+    }
+
+    IEnumerator CalculoidHintRoutine()
     {
         while(true)
         {
@@ -78,6 +86,18 @@ public class CalculoidDirector : MonoBehaviour
                     CollectNumballsNearPlayerHint();
                     break;
             }
+
+            // wait random duration
+            yield return new WaitForSeconds(Random.Range(hintDelayRange.x, hintDelayRange.y));
+        }
+    }
+
+    IEnumerator NubbieHintRoutine(NubbieAgent nubbie)
+    {
+        while(true)
+        {
+            Vector3 patrolLocation = GetClosestGeneratorTo(calculoid.transform.position).transform.position;
+            nubbie.SuggestPatrol(patrolLocation);
 
             // wait random duration
             yield return new WaitForSeconds(Random.Range(hintDelayRange.x, hintDelayRange.y));
@@ -164,9 +184,10 @@ public class CalculoidDirector : MonoBehaviour
         // select closest generator
         float closestDistance = Mathf.Infinity;
         NumballGenerator closestGenerator = null;
+
         foreach (NumballGenerator generator in allGenerators)
         {
-            float distance = (generator.transform.position - calculoid.transform.position).sqrMagnitude;
+            float distance = (generator.transform.position - position).sqrMagnitude;
             if (distance < closestDistance)
             {
                 closestGenerator = generator;
@@ -177,18 +198,29 @@ public class CalculoidDirector : MonoBehaviour
         return closestGenerator;
     }
 
-    void SpawnCalculoid()
+    void SpawnEnemies()
     {
         // pick a location of interest and spawn Calculoid there
         Transform spawnTransform = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount));
         calculoid.Spawn(spawnTransform.position);
-        GivePatrolHint();
+        CalculoidSuggestPatrol();
+
+        // same thing for all Nubbies
+        foreach (NubbieAgent nubbie in nubbies)
+        {
+            spawnTransform = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount));
+            nubbie.Spawn(spawnTransform.position);
+        }
     }
 
-    void DespawnCalculoid()
+    void DespawnEnemies()
     {
-        // day has ended so despawn calculoid in some way
+        // day has ended so despawn all enemies
         calculoid.Despawn();
+        foreach (NubbieAgent nubbie in nubbies)
+        {
+            nubbie.Despawn();
+        }
     }
 
     void TeleportAway()
@@ -204,6 +236,63 @@ public class CalculoidDirector : MonoBehaviour
         teleport.InstantTeleport(teleportLocation);
     }
 
-    void OnEnable() { clock.DayStarted += SpawnCalculoid; clock.DayEnded += DespawnCalculoid; calculoid.StoppedCrash += TeleportAway; calculoid.PatrolDestinationReached += GivePatrolHint; }
-    void OnDisable() { clock.DayStarted -= SpawnCalculoid; clock.DayEnded -= DespawnCalculoid; calculoid.StoppedCrash -= TeleportAway; calculoid.PatrolDestinationReached -= GivePatrolHint; }
+    void RespawnNubbie(NubbieAgent nubbie)
+    {
+        Vector3 respawnLocation = GetClosestGeneratorTo(calculoid.transform.position).transform.position;
+        nubbie.Spawn(respawnLocation);
+    }
+
+    // trigger all Nubbies to attack the player
+    void StartNubbieChase()
+    {
+        foreach (NubbieAgent nubbie in nubbies)
+        {
+            nubbie.StartChase();
+        }
+    }
+
+    void StopNubbieChase()
+    {
+        foreach (NubbieAgent nubbie in nubbies)
+        {
+            nubbie.StopChase();
+        }
+    }
+
+    // event subscription
+    void OnEnable() 
+    { 
+        clock.DayStarted += SpawnEnemies; 
+        clock.DayEnded += DespawnEnemies;
+
+        calculoid.StartedChase += StartNubbieChase;
+        calculoid.StoppedChase += StopNubbieChase;
+        calculoid.StoppedCrash += TeleportAway; 
+        calculoid.PatrolDestinationReached += CalculoidSuggestPatrol;
+
+        foreach (NubbieAgent nubbie in nubbies)
+        {
+            nubbie.Died += RespawnNubbie;
+            nubbie.DestinationReached += RedirectNubbie;
+            StartCoroutine(NubbieHintRoutine(nubbie));
+            // don't forget to redirect nubbies during chase
+        }
+    }
+
+    void OnDisable()
+    {
+        clock.DayStarted -= SpawnEnemies;
+        clock.DayEnded -= DespawnEnemies;
+
+        calculoid.StartedChase -= StartNubbieChase;
+        calculoid.StoppedChase -= StopNubbieChase;
+        calculoid.StoppedCrash -= TeleportAway;
+        calculoid.PatrolDestinationReached -= CalculoidSuggestPatrol;
+
+        foreach (NubbieAgent nubbie in nubbies)
+        {
+            nubbie.Died -= RespawnNubbie;
+            nubbie.DestinationReached -= RedirectNubbie;
+        }
+    }
 }

@@ -1,16 +1,17 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class NumballDetector : MonoBehaviour
 {
-    HashSet<Numball> numballs = new();
+    public HashSet<Numball> Numballs { get; private set; } = new();
 
     void OnTriggerEnter(Collider other)
     {
         Numball numball = other.GetComponent<Numball>();
         if (numball != null)
         {
-            numballs.Add(numball);
+            Numballs.Add(numball);
         }
     }
 
@@ -19,7 +20,7 @@ public class NumballDetector : MonoBehaviour
         Numball numball = other.GetComponent<Numball>();
         if (numball != null)
         {
-            numballs.Remove(numball);
+            Numballs.Remove(numball);
         }
     }
 
@@ -28,7 +29,7 @@ public class NumballDetector : MonoBehaviour
         float closestDistance = Mathf.Infinity;
         Numball closestNumball = null;
 
-        foreach (Numball numball in numballs)
+        foreach (Numball numball in Numballs)
         {
             float distance = (numball.transform.position - originPosition).sqrMagnitude;
             if (distance < closestDistance)
@@ -41,8 +42,14 @@ public class NumballDetector : MonoBehaviour
         return closestNumball;
     }
 
+    public Numball GetRandomNumball()
+    {
+        int randomIndex = Random.Range(0, Numballs.Count);
+        return Numballs.ElementAt(randomIndex);
+    }
+
     public void RemoveNumball(Numball numball)
     {
-        numballs.Remove(numball);
+        Numballs.Remove(numball);
     }
 }

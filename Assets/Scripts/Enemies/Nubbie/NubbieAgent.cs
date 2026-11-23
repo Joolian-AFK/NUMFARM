@@ -1,0 +1,314 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.AI;
+
+public class NubbieAgent : MonoBehaviour
+{
+    // Roam behavior: roam, see and collect objectives, flee from player.
+    // Chase behavior: go towards player and attack.
+
+    [Header("REFERENCES")]
+    public NavMeshAgent agent;
+    public EnemyVision vision;
+    public NumballDetector frontDetector;
+    public NubbieVacuum vacuum;
+    PlayerMovement player;
+
+    [Header("SPEED")]
+    public float speed = 10f;
+    public float speedToAccelerationMult = 1.5f;
+
+    [Header("HEALTH")]
+    public int maxHealth = 10;
+    int health;
+
+    [Header("ATTACK")]
+    bool attacking = false;
+    public float attackCooldown = 2.5f;
+    public int damage = 20;
+
+    [Header("FLEE")]
+    float fleeTimer = 0f;
+    public float fleeDuration = 5f;
+    public float fleeDistanceThreshold = 25f;       // keep fleeing when closer than this distance
+
+    Vector3 suggestedRoamLocation;
+    float destinationReachedThreshold = 1f;
+
+    // events
+    public event Action<NubbieAgent> DestinationReached;
+    public event Action<NubbieAgent> Died;
+
+    public enum Behavior
+    {
+        Patrol,     // roams around the map directed by Director.
+        Collect,    // absorb Numballs around the area.
+        Flee,       // if it sees player, flees away while absorbing.
+        Chase,      // during Calculoid's chase, we attack the player.
+        Dead
+    }
+
+    Behavior behavior;
+    Coroutine behaviorRoutine;
+
+    WaitForSeconds behaviorUpdateWait = new(0.125f);
+
+    void Start()
+    {
+        player = FindAnyObjectByType<PlayerMovement>();
+    }
+
+    void OnEnable()
+    {
+        health = maxHealth;
+        attacking = false;
+
+        SetSpeed(speed);
+
+        SwitchBehavior(Behavior.Patrol, true);
+        DestinationReached?.Invoke(this);
+    }
+
+    void SetSpeed(float newSpeed)
+    {
+        agent.speed = newSpeed;
+        agent.acceleration = newSpeed * speedToAccelerationMult;
+    }
+
+    public void SuggestPatrol(Vector3 position)
+    {
+        suggestedRoamLocation = position;
+    }
+
+    bool CanSwitchBehavior(Behavior newBehavior)
+    {
+        // if behavior is the same, do nothing
+        if (behavior == newBehavior) return false;
+
+        // if we are dead do nothing
+        if (behavior == Behavior.Dead) return false;
+
+        // all checks passed, we can switch behavior
+        return true;
+    }
+
+    void SwitchBehavior(Behavior newBehavior, bool forced = false)
+    {
+        // can we even switch behaviors?
+        if (!forced && !CanSwitchBehavior(newBehavior))
+            return;
+
+        ClearOldBehavior();
+        ApplyNewBehavior(newBehavior);
+    }
+
+    void ClearOldBehavior()
+    {
+        // clean up previous behavior first
+        if (behaviorRoutine != null) StopCoroutine(behaviorRoutine);
+
+        switch (behavior)
+        {
+            case Behavior.Collect:
+                vacuum.Deactivate();
+                break;
+
+            case Behavior.Dead:
+                agent.isStopped = false;
+                break;
+        }
+    }
+
+    void ApplyNewBehavior(Behavior newBehavior)
+    {
+        // apply new behavior
+        behavior = newBehavior;
+
+        switch (newBehavior)
+        {
+            case Behavior.Patrol:
+                behaviorRoutine = StartCoroutine(PatrolRoutine());
+                break;
+
+            case Behavior.Collect:
+                behaviorRoutine = StartCoroutine(CollectRoutine());
+                break;
+
+            case Behavior.Flee:
+                behaviorRoutine = StartCoroutine(FleeRoutine());
+                break;
+
+            case Behavior.Chase:
+                behaviorRoutine = StartCoroutine(ChaseRoutine());
+                break;
+
+            case Behavior.Dead:
+                agent.isStopped = true;
+                break;
+        }
+    }
+
+    IEnumerator PatrolRoutine()
+    {
+        while(true)
+        {
+            // detect when we arrive at destination
+            if (!agent.pathPending && agent.remainingDistance <= destinationReachedThreshold)
+            {
+                DestinationReached?.Invoke(this);   // allows Director to redirect Nubbie agent
+            }
+
+            // if our destination has switched, set new destination
+            if (agent.destination != suggestedRoamLocation)
+            {
+                SetDestination(suggestedRoamLocation);
+            }
+
+            // if player is spotted in front of us, start fleeing away
+            if (vision.IsPlayerSeen)
+            {
+                SwitchBehavior(Behavior.Flee);
+                yield break;
+            }
+
+            // if we see a numball, go and collect it
+            if (frontDetector.GetClosestNumball(transform.position) != null)
+            {
+                SwitchBehavior(Behavior.Collect);
+                yield break;
+            }
+
+            yield return behaviorUpdateWait;
+        }
+    }
+
+    IEnumerator FleeRoutine()
+    {
+        fleeTimer = 0f;
+
+        while(true)
+        {
+            // flight logic
+            Vector3 fleeDirection = (transform.position - player.GetPosition()).normalized;
+            Vector3 fleeDestination = transform.position + fleeDirection * fleeDistanceThreshold;
+            SetDestination(fleeDestination);
+
+            // if player is too close, keep fleeing
+            if (Vector3.Distance(player.GetPosition(), transform.position) < fleeDistanceThreshold)
+            {
+                // flight goes on for longer
+                fleeTimer -= Time.deltaTime;
+                if (fleeTimer < 0f) fleeTimer = 0f;
+            }
+
+            else
+            {
+                // keep fleeing until timer is over
+                fleeTimer += Time.deltaTime;
+                if (fleeTimer > fleeDuration)
+                {
+                    SwitchBehavior(Behavior.Patrol);
+                }
+            }
+
+            yield return behaviorUpdateWait;
+        }
+    }
+
+    IEnumerator CollectRoutine()
+    {
+        vacuum.Activate();
+
+        while(true)
+        {
+            // go to nearest Numball visible
+            Numball numball = frontDetector.GetClosestNumball(transform.position);
+
+            if (numball != null)
+                SetDestination(numball.transform.position);
+            else
+                SwitchBehavior(Behavior.Patrol);
+
+            yield return behaviorUpdateWait;
+        }
+    }
+
+    IEnumerator ChaseRoutine()
+    {
+        while(true)
+        {
+            SetDestination(player.GetPosition());
+
+            yield return behaviorUpdateWait;
+        }
+    }
+
+    public void HitByNumball(Numball numball)
+    {
+        health -= numball.Number;
+        if (health <= 0) Die();
+    }
+
+    void Die()
+    {
+        SwitchBehavior(Behavior.Dead);
+        Died?.Invoke(this);
+    }
+
+    bool SetDestination(Vector3 destination)
+    {
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(destination, out hit, 5f, NavMesh.AllAreas))
+        {
+            agent.SetDestination(hit.position);
+            return true;
+        }
+
+        return false;
+    }
+
+    public void Attack(PlayerHealth playerHealth)
+    {
+        if (!attacking)
+        {
+            attacking = true;
+            playerHealth.LoseHealth(damage);
+            agent.isStopped = true;
+
+            StartCoroutine(AttackCooldown());
+        }
+    }
+
+    IEnumerator AttackCooldown()
+    {
+        yield return new WaitForSeconds(attackCooldown);
+        attacking = false;
+        agent.isStopped = false;
+    }
+
+    public void StartChase()
+    {
+        SwitchBehavior(Behavior.Chase);
+    }
+
+    public void StopChase()
+    {
+        SwitchBehavior(Behavior.Patrol);
+    }
+
+    public void Spawn(Vector3 spawnPosition)
+    {
+        transform.position = spawnPosition;
+        agent.enabled = true;
+        agent.isStopped = false;
+
+        gameObject.SetActive(true);
+    }
+
+    public void Despawn()
+    {
+        agent.enabled = false;
+        gameObject.SetActive(false);
+    }
+}

@@ -4,7 +4,7 @@ public class CalculoidVacuum : MonoBehaviour
 {
     [Header("REFERENCES")]
     public NumballDetector detector;
-    public CalculoidInventory inventory;
+    public EnemyInventory inventory;
     public Transform raycastOrigin;
     public LayerMask obstructionLayer;
     public LayerMask numballLayer;

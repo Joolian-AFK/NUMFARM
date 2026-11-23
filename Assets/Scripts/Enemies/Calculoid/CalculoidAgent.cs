@@ -9,7 +9,7 @@ public class CalculoidAgent : MonoBehaviour
     public CalculoidMovement movement;
     public CalculoidVacuum vacuum;
     public CalculoidHealth health;
-    public CalculoidVision vision;
+    public EnemyVision vision;
     public CalculoidStamina stamina;
     public CalculoidTeleport teleport;
     public NumballDetector detector;
