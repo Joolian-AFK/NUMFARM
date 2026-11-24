@@ -22,6 +22,7 @@ public class NubbieVacuum : MonoBehaviour
     public void Activate()
     {
         if (vacuumActive) return;
+        vacuumActive = true;
 
         if (vacuumRoutine != null) StopCoroutine(vacuumRoutine);
         vacuumRoutine = StartCoroutine(VacuumRoutine());
@@ -32,6 +33,7 @@ public class NubbieVacuum : MonoBehaviour
     public void Deactivate()
     {
         if (!vacuumActive) return;
+        vacuumActive = false;
 
         if (vacuumRoutine != null) StopCoroutine(vacuumRoutine);
 
@@ -54,8 +56,8 @@ public class NubbieVacuum : MonoBehaviour
             yield return vacuumWait;
 
             Numball numball = nearbyDetector.GetRandomNumball();
-
-            if (!IsObstructed(numball.transform))
+            
+            if (numball != null && !IsObstructed(numball.transform) && numball.Absorbable)
             {
                 nearbyDetector.RemoveNumball(numball);
                 numball.Absorb(nubbieCenter);

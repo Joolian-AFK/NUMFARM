@@ -20,8 +20,8 @@ public class NubbieHemispheres : MonoBehaviour
 
         for(int i = 0; i < hemispheres.Length; i++)
         {
-            openPositions[i] = hemispheres[i].position;
-            closedPositions[i] = hemispheres[i].position * closedPositionMultiplier;
+            openPositions[i] = hemispheres[i].localPosition;
+            closedPositions[i] = hemispheres[i].localPosition * closedPositionMultiplier;
         }
     }
 
@@ -43,7 +43,7 @@ public class NubbieHemispheres : MonoBehaviour
         Vector3[] initialPositions = new Vector3[hemispheres.Length];
         for(int i = 0; i < hemispheres.Length; i++)
         {
-            initialPositions[i] = hemispheres[i].position;
+            initialPositions[i] = hemispheres[i].localPosition;
         }
 
         float time = 0f;
@@ -57,7 +57,7 @@ public class NubbieHemispheres : MonoBehaviour
 
             for(int i = 0; i < hemispheres.Length; i++)
             {
-                hemispheres[i].position = Vector3.Lerp(initialPositions[i], toPositions[i], progress);
+                hemispheres[i].localPosition = Vector3.Lerp(initialPositions[i], toPositions[i], progress);
             }
 
             yield return null;
@@ -66,7 +66,7 @@ public class NubbieHemispheres : MonoBehaviour
         // end routine
         for (int i = 0; i < hemispheres.Length; i++)
         {
-            hemispheres[i].position = toPositions[i];
+            hemispheres[i].localPosition = toPositions[i];
         }
 
         hemisphereRoutine = null;

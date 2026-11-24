@@ -56,6 +56,4 @@ public class NubbieAnimator : MonoBehaviour
         hemispheres.Close();
         vacuumParticles.Stop();
     }
-
-
 }

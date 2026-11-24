@@ -3463,6 +3463,7 @@ GameObject:
   - component: {fileID: 4357230281404366587}
   - component: {fileID: 2976226105725355981}
   - component: {fileID: 2579028375707871303}
+  - component: {fileID: 6779690224065367379}
   m_Layer: 7
   m_Name: Numball Detector
   m_TagString: Untagged
@@ -3518,6 +3519,33 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 20
   m_Center: {x: 0, y: 5, z: 20}
+--- !u!54 &6779690224065367379
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1028410210705378282}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 126
+  m_CollisionDetection: 0
 --- !u!1 &1117578069176759028
 GameObject:
   m_ObjectHideFlags: 0
@@ -34807,7 +34835,7 @@ MonoBehaviour:
   chaseRetentionTime: 5
   attackCooldownDuration: 3
   attackTurnSpeed: 2400
-  crashDurationRange: {x: 10, y: 10}
+  crashDurationRange: {x: 2.5, y: 5}
   chanceToRun: 0.2
   patrolDelay: 0.2
   chaseDelay: 0.2

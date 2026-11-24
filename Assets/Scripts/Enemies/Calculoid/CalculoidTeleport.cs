@@ -116,12 +116,19 @@ public class CalculoidTeleport : MonoBehaviour
                 }
             }
 
-        // now sample position. If position is valid, teleport routine is allowed to keep going!!!
+        // now validate teleport destination. If destination is valid, teleport routine is allowed to keep going!
         NavMeshHit hit;
-        if (!teleportCanceled && NavMesh.SamplePosition(teleportDestination, out hit, 5f, NavMesh.AllAreas))
+        NavMeshPath path = new();
+
+        if (!NavMesh.SamplePosition(teleportDestination, out hit, 5f, NavMesh.AllAreas)) teleportCanceled = true;    // find spot on NavMesh
+        else if (!calculoid.agent.CalculatePath(hit.position, path)) teleportCanceled = true;                        // ensure there is a path to the spot
+        else if (path.status != NavMeshPathStatus.PathComplete) teleportCanceled = true;                             // ensure path is not blocked
+
+        if (!teleportCanceled)
         {
+            // teleport animation / sequence
             calculoid.StopToTeleport();
-            teleportParticles.Play();                                       // teleport animation
+            teleportParticles.Play();
 
             // roll for teleport duration
             yield return new WaitForSeconds(Chance.RandomInRange(teleportDurationRange));

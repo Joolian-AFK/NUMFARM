@@ -17,6 +17,13 @@ public class EnemyInventory : MonoBehaviour
         return numball;
     }
 
+    public int[] PopAll()
+    {
+        int[] numballs = Numballs.ToArray();
+        Numballs.Clear();
+        return numballs;
+    }
+
     public bool IsEmpty()
     {
         return Numballs.Count == 0;

@@ -31,13 +31,13 @@ public class Numball : MonoBehaviour
         material = new();       // needs to be initialized here otherwise Unity dies
     }
 
-    public void Spawn(Vector3 position, int number, Vector3 direction, float force)
+    public void Spawn(Vector3 position, int number, Vector3 direction, float force, Rigidbody parent)
     {
         gameObject.SetActive(true);
 
         Teleport(position);
         SetNumber(number);
-        Push(direction, force);
+        Push(direction, force, parent);
 
         Absorbable = true;
     }
@@ -61,12 +61,13 @@ public class Numball : MonoBehaviour
         SetPhysics(true);
     }
 
-    public void Push(Vector3 direction, float force)
+    public void Push(Vector3 direction, float force, Rigidbody parent = null)
     {
         direction.Normalize();
 
         if (!body.isKinematic)
         {
+            if (parent != null) body.linearVelocity += parent.linearVelocity;   // inherit velocity of player
             body.AddForce(direction * force, ForceMode.Impulse);
         }
     }

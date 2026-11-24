@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
@@ -13,6 +12,8 @@ public class NubbieAgent : MonoBehaviour
     public EnemyVision vision;
     public NumballDetector frontDetector;
     public NubbieVacuum vacuum;
+    public EnemyInventory inventory;
+    NumballManager numballManager;
     PlayerMovement player;
 
     [Header("SPEED")]
@@ -22,6 +23,9 @@ public class NubbieAgent : MonoBehaviour
     [Header("HEALTH")]
     public int maxHealth = 10;
     int health;
+
+    [Header("INVENTORY")]
+    public float numballDropForce = 5f;
 
     [Header("ATTACK")]
     bool attacking = false;
@@ -37,8 +41,8 @@ public class NubbieAgent : MonoBehaviour
     float destinationReachedThreshold = 1f;
 
     // events
-    public event Action<NubbieAgent> DestinationReached;
-    public event Action<NubbieAgent> Died;
+    public event System.Action<NubbieAgent> DestinationReached;
+    public event System.Action<NubbieAgent> Died;
 
     public enum Behavior
     {
@@ -57,17 +61,7 @@ public class NubbieAgent : MonoBehaviour
     void Start()
     {
         player = FindAnyObjectByType<PlayerMovement>();
-    }
-
-    void OnEnable()
-    {
-        health = maxHealth;
-        attacking = false;
-
-        SetSpeed(speed);
-
-        SwitchBehavior(Behavior.Patrol, true);
-        DestinationReached?.Invoke(this);
+        numballManager = FindAnyObjectByType<NumballManager>();
     }
 
     void SetSpeed(float newSpeed)
@@ -222,15 +216,17 @@ public class NubbieAgent : MonoBehaviour
 
         while(true)
         {
+            yield return behaviorUpdateWait;
+
             // go to nearest Numball visible
             Numball numball = frontDetector.GetClosestNumball(transform.position);
 
-            if (numball != null)
-                SetDestination(numball.transform.position);
-            else
+            // if numball does not exist or we fail to pathfind
+            if (numball == null || !SetDestination(numball.transform.position))
+            {
+                // switch back to patrol
                 SwitchBehavior(Behavior.Patrol);
-
-            yield return behaviorUpdateWait;
+            }
         }
     }
 
@@ -252,8 +248,24 @@ public class NubbieAgent : MonoBehaviour
 
     void Die()
     {
+        if (behavior == Behavior.Dead) return;
+
         SwitchBehavior(Behavior.Dead);
+        DropNumballs();
         Died?.Invoke(this);
+    }
+
+    void DropNumballs()
+    {
+        // drop all numballs
+        int[] numballInventory = inventory.PopAll();
+        foreach (int numball in numballInventory)
+        {
+            Vector3 direction = Random.insideUnitSphere;
+            direction.y = Mathf.Abs(direction.y);
+
+            numballManager.SpawnNumball(numball, transform.position, direction, numballDropForce);
+        }
     }
 
     bool SetDestination(Vector3 destination)
@@ -299,15 +311,25 @@ public class NubbieAgent : MonoBehaviour
 
     public void Spawn(Vector3 spawnPosition)
     {
+        // set position
         transform.position = spawnPosition;
         agent.enabled = true;
-        agent.isStopped = false;
 
+        // reset state
+        attacking = false;
+        health = maxHealth;
+        SetSpeed(speed);
         gameObject.SetActive(true);
+
+        // begin patrol
+        agent.isStopped = false;
+        SwitchBehavior(Behavior.Patrol, true);
+        DestinationReached?.Invoke(this);           // this lets Director immediately give a destination to the Nubbie
     }
 
     public void Despawn()
     {
+        vacuum.Deactivate();
         agent.enabled = false;
         gameObject.SetActive(false);
     }

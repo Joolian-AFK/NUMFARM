@@ -38,6 +38,12 @@ public class Director : MonoBehaviour
         player = FindAnyObjectByType<PlayerMovement>();
         allGenerators = FindObjectsByType<NumballGenerator>(FindObjectsSortMode.None);
 
+        // start hints
+        foreach (NubbieAgent nubbie in nubbies)
+        {
+            StartCoroutine(NubbieHintRoutine(nubbie));
+        }
+
         // no enemies at the start of the game
         DespawnEnemies();
     }
@@ -274,8 +280,6 @@ public class Director : MonoBehaviour
         {
             nubbie.Died += RespawnNubbie;
             nubbie.DestinationReached += RedirectNubbie;
-            StartCoroutine(NubbieHintRoutine(nubbie));
-            // don't forget to redirect nubbies during chase
         }
     }
 

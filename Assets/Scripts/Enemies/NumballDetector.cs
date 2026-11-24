@@ -44,6 +44,8 @@ public class NumballDetector : MonoBehaviour
 
     public Numball GetRandomNumball()
     {
+        if (Numballs.Count == 0) return null;
+
         int randomIndex = Random.Range(0, Numballs.Count);
         return Numballs.ElementAt(randomIndex);
     }

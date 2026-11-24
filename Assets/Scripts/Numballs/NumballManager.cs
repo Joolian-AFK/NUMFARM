@@ -33,14 +33,14 @@ public class NumballManager : MonoBehaviour
         }
     }
 
-    public Numball SpawnNumball(int value, Vector3 position, Vector3 direction, float force)
+    public Numball SpawnNumball(int value, Vector3 position, Vector3 direction, float force, Rigidbody parent = null)
     {
         // advance index and wrap-around
         poolIndex += 1;
         if (poolIndex >= maxNumballs) poolIndex = 0;
 
         // spawn numball
-        numballPool[poolIndex].Spawn(position, value, direction, force);
+        numballPool[poolIndex].Spawn(position, value, direction, force, parent);
         return numballPool[poolIndex];
     }
 

@@ -5351,9 +5351,11 @@ MonoBehaviour:
   vision: {fileID: 4720159986835153483}
   frontDetector: {fileID: 5566444518517414598}
   vacuum: {fileID: 5230239431129130203}
+  inventory: {fileID: 1532400507852886486}
   speed: 10
   speedToAccelerationMult: 1.5
   maxHealth: 10
+  numballDropForce: 5
   attackCooldown: 2.5
   damage: 20
   fleeDuration: 5
@@ -5398,7 +5400,7 @@ MonoBehaviour:
   vacuum: {fileID: 5230239431129130203}
   hemispheres: {fileID: 551287478970188746}
   vacuumParticles: {fileID: 8850880426139934084}
-  deathParticlesPrefab: {fileID: 0}
+  deathParticlesPrefab: {fileID: 4816545763501631033, guid: 79b60ca6cb074a54f972d3e663f85e3e, type: 3}
 --- !u!1 &3816758355810213779
 GameObject:
   m_ObjectHideFlags: 0
@@ -5408,8 +5410,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8234385494363048574}
-  - component: {fileID: 3824259511238639669}
   - component: {fileID: 4720159986835153483}
+  - component: {fileID: 3824259511238639669}
+  - component: {fileID: 733452056047399288}
   m_Layer: 14
   m_Name: Player Detection
   m_TagString: Untagged
@@ -5426,12 +5429,29 @@ Transform:
   m_GameObject: {fileID: 3816758355810213779}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 116228657304422402}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4720159986835153483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3816758355810213779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1ed551e0392a154a949b0ec304a5e20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyVision
+  raycastOrigin: {fileID: 5746688216404764191}
+  obstructionLayer:
+    serializedVersion: 2
+    m_Bits: 1
+  visionCheckInterval: 0.1
 --- !u!135 &3824259511238639669
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -5451,25 +5471,35 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 15
+  m_Radius: 25
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &4720159986835153483
-MonoBehaviour:
+--- !u!54 &733452056047399288
+Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3816758355810213779}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1ed551e0392a154a949b0ec304a5e20, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyVision
-  raycastOrigin: {fileID: 5746688216404764191}
-  obstructionLayer:
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
     serializedVersion: 2
-    m_Bits: 1
-  visionCheckInterval: 0.1
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 126
+  m_CollisionDetection: 0
 --- !u!1 &4792479618855835736
 GameObject:
   m_ObjectHideFlags: 0
@@ -5566,7 +5596,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 5
+  m_Radius: 7.5
   m_Center: {x: 0, y: 1, z: 0}
 --- !u!1 &5594543361301270074
 GameObject:
@@ -5617,9 +5647,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5076301529518214627}
-  - component: {fileID: 7428015858495876530}
   - component: {fileID: 5079230135599045333}
-  m_Layer: 7
+  - component: {fileID: 7428015858495876530}
+  - component: {fileID: 4838911311594800306}
+  m_Layer: 8
   m_Name: Collision
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5641,6 +5672,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1781217727346924002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5079230135599045333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5968517384321932199}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8f0ecdce902dc842ae612ed8a28bb37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NubbieCollision
+  nubbie: {fileID: 3410775381859712115}
+  hitSpeedThreshold: 5
 --- !u!135 &7428015858495876530
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -5662,20 +5707,33 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1
   m_Center: {x: 0, y: 1.25, z: 0}
---- !u!114 &5079230135599045333
-MonoBehaviour:
+--- !u!54 &4838911311594800306
+Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5968517384321932199}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8f0ecdce902dc842ae612ed8a28bb37, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NubbieCollision
-  nubbie: {fileID: 0}
-  stunSpeedThreshold: 0
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 126
+  m_CollisionDetection: 0
 --- !u!1 &8511570770365643295
 GameObject:
   m_ObjectHideFlags: 0
@@ -5685,8 +5743,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5037871189107085056}
-  - component: {fileID: 2292370880823089439}
   - component: {fileID: 5566444518517414598}
+  - component: {fileID: 2292370880823089439}
+  - component: {fileID: 6150708377773338289}
   m_Layer: 7
   m_Name: Numball Detection
   m_TagString: Untagged
@@ -5709,6 +5768,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 116228657304422402}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5566444518517414598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8511570770365643295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29453289949ce554a8ddd4a5cd96deb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NumballDetector
 --- !u!135 &2292370880823089439
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -5728,20 +5799,35 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 15
+  m_Radius: 25
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &5566444518517414598
-MonoBehaviour:
+--- !u!54 &6150708377773338289
+Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8511570770365643295}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 29453289949ce554a8ddd4a5cd96deb3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NumballDetector
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 126
+  m_CollisionDetection: 0
 --- !u!1 &9056494841280319726
 GameObject:
   m_ObjectHideFlags: 0
@@ -5751,7 +5837,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 116228657304422402}
-  m_Layer: 14
+  m_Layer: 0
   m_Name: Vision
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5767,7 +5853,7 @@ Transform:
   m_GameObject: {fileID: 9056494841280319726}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 15}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

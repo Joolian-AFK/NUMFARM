@@ -6,14 +6,14 @@ public class NubbieCollision : MonoBehaviour
     public NubbieAgent nubbie;
 
     [Header("ATTRIBUTES")]
-    public float stunSpeedThreshold;
+    public float hitSpeedThreshold;
 
     void OnCollisionEnter(Collision collision)
     {
         Numball numball = collision.gameObject.GetComponent<Numball>();
 
         // fast Numball will damage Nubbie
-        if (numball != null && collision.relativeVelocity.magnitude > stunSpeedThreshold)
+        if (numball != null && collision.relativeVelocity.magnitude > hitSpeedThreshold)
         {
             numball.Shatter();
             nubbie.HitByNumball(numball);

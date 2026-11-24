@@ -13,8 +13,8 @@ TagManager:
   - UI
   - Numball
   - Numball Detection
-  - Calculoid Solid
-  - Calculoid Trigger
+  - Enemy Solid
+  - Enemy Trigger
   - Interaction Area
   - Interactable
   - Icon
