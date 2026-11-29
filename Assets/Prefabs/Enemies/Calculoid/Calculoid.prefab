@@ -8469,7 +8469,7 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 1
+  m_UseGravity: 0
   m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 126
@@ -34839,7 +34839,7 @@ MonoBehaviour:
   chanceToRun: 0.2
   patrolDelay: 0.2
   chaseDelay: 0.2
-  touchDamage: 50
+  touchDamage: 25
   numballToStunMult: 0.05
 --- !u!114 &7763340551750751957
 MonoBehaviour:

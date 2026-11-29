@@ -24,8 +24,30 @@ public class NumballDetector : MonoBehaviour
         }
     }
 
+    void CleanInvalidNumballs()
+    {
+        List<Numball> invalidNumballs = new();
+
+        foreach (Numball numball in Numballs)
+        {
+            if (numball == null || !numball.isActiveAndEnabled)
+            {
+                invalidNumballs.Add(numball);
+            }
+        }
+
+        if (invalidNumballs == null) return;
+
+        foreach (Numball numball in invalidNumballs)
+        {
+            Numballs.Remove(numball);
+        }
+    }
+
     public Numball GetClosestNumball(Vector3 originPosition)
     {
+        CleanInvalidNumballs();
+
         float closestDistance = Mathf.Infinity;
         Numball closestNumball = null;
 
@@ -44,6 +66,8 @@ public class NumballDetector : MonoBehaviour
 
     public Numball GetRandomNumball()
     {
+        CleanInvalidNumballs();
+
         if (Numballs.Count == 0) return null;
 
         int randomIndex = Random.Range(0, Numballs.Count);

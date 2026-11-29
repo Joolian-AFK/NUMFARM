@@ -49,15 +49,31 @@ public class NubbieVacuum : MonoBehaviour
         return Physics.Raycast(nubbieCenter.position, direction, distance, obstructionLayer);
     }
 
+    Numball GetAbsorbableNumball()
+    {
+        foreach (Numball numball in nearbyDetector.Numballs)
+        {
+            if (numball == null || !numball.Absorbable)
+                continue;
+
+            if (IsObstructed(numball.transform))
+                continue;
+
+            return numball;
+        }
+
+        return null;
+    }
+
     IEnumerator VacuumRoutine()
     {
         while(true)
         {
             yield return vacuumWait;
 
-            Numball numball = nearbyDetector.GetRandomNumball();
+            Numball numball = GetAbsorbableNumball();
             
-            if (numball != null && !IsObstructed(numball.transform) && numball.Absorbable)
+            if (numball != null)
             {
                 nearbyDetector.RemoveNumball(numball);
                 numball.Absorb(nubbieCenter);

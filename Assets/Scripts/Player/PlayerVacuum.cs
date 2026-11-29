@@ -28,6 +28,9 @@ public class PlayerVacuum : MonoBehaviour
     public float vacuumSpread = 0.125f;         // vacuum will cover this spread
     public float ejectForce = 50f;              // how fast the ball is shot out
     public float verticalForce = 2.5f;          // add a slight vertical arc to the ball's movement
+    public float initialFireDelay = 0.5f;       // fire rate between shooting multiple balls
+    public float lessFireDelayPerShot = 0.05f;  // fire rate increases per shot
+    public float minimumFireDelay = 0.1f;       // how much fire rate can increase
 
     [Header("ANIMATION")]
     public float handAdjustSpeed = 30f;         // how fast the vacuum follows the hand when not used
@@ -44,6 +47,9 @@ public class PlayerVacuum : MonoBehaviour
 
     // control variables
     Vector3 raycastDirection;
+    float currentFireDelay;
+    bool shooting = false;
+    float shotTimer;
 
     void Start()
     {
@@ -95,6 +101,29 @@ public class PlayerVacuum : MonoBehaviour
                 // aim visually
                 transform.position = Vector3.Lerp(transform.position, aimTransform.position, Time.deltaTime * aimAdjustSpeed);
                 transform.rotation = Quaternion.Lerp(transform.rotation, aimTransform.rotation, Time.deltaTime * aimAdjustSpeed);
+
+                if (shooting)
+                {
+                    if (shotTimer <= 0f)
+                    {
+                        // shoot
+                        ShootNumball();
+                        
+                        // increase fire rate
+                        currentFireDelay -= lessFireDelayPerShot;
+                        if (currentFireDelay < minimumFireDelay) 
+                            currentFireDelay = minimumFireDelay;
+                        
+                        // put shot on timer
+                        shotTimer = currentFireDelay;
+                    }
+
+                    else
+                    {
+                        shotTimer -= Time.deltaTime;
+                    }
+                }
+
                 break;
         }
     }
@@ -152,6 +181,18 @@ public class PlayerVacuum : MonoBehaviour
         shotParticles.Emit(numShotParticles);
     }
 
+    public void StartShooting()
+    {
+        shotTimer = 0f;
+        currentFireDelay = initialFireDelay;
+        shooting = true;
+    }
+
+    public void StopShooting()
+    {
+        shooting = false;
+    }
+
     // shoot Numball
     public void Fire()
     {
@@ -161,11 +202,13 @@ public class PlayerVacuum : MonoBehaviour
         switch (state)
         {
             case State.None:
+
                 StartVacuum();
                 break;
 
             case State.Aim:
-                ShootNumball();
+
+                StartShooting();
                 break;
         }
     }
@@ -179,6 +222,9 @@ public class PlayerVacuum : MonoBehaviour
                 StopVacuum();
                 break;
         }
+
+        // needed to reset shooting otherwise gun automatically shoots while aiming
+        StopShooting();
     }
 
     // check if a point is obstructed from view or not

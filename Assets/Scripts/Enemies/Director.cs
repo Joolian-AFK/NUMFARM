@@ -6,9 +6,9 @@ public class Director : MonoBehaviour
 {
     [Header("REFERENCES")]
     public CalculoidAgent calculoid;                    // to direct the Calculoid somewhere
-    public CalculoidTeleport teleport;                  // to teleport Calculoid into places
+    public CalculoidTeleport calculoidTeleport;         // to teleport Calculoid into places
     public Clock clock;                                 // to manipulate Calculoid at specific day times
-    public Transform calculoidSpawnParent;              // where the Calculoid can spawn
+    public Transform spawnPointParent;                  // where the Calculoid can spawn
     public NubbieAgent[] nubbies;                       // Nubbies in the map
 
     PlayerMovement player;                              // aware of where player is
@@ -22,15 +22,10 @@ public class Director : MonoBehaviour
     int hintAttempts = 10;
 
     Coroutine calculoidHintRoutine;
+    bool hintRoutinesStarted = false;
 
-    // all kinds of hints that the director can give to the Calculoid
-    enum Hint
-    {
-        PlayerWhereabouts,          // lead Calculoid towards the player
-        //PlayerNearArea,           // lead Calculoid to an area near the player
-        CollectNumballsNearby,      // lead Calculoid to a nearby generator
-        CollectNumballsNearPlayer   // lead Calculoid to a generator near the player
-    }
+    public CalculoidHint[] calculoidHints;              // hints the director can give to the Calculoid
+    public NubbieHint[] nubbieHints;                    // hints the director can give to all Nubbies
 
     void Start()
     {
@@ -38,14 +33,21 @@ public class Director : MonoBehaviour
         player = FindAnyObjectByType<PlayerMovement>();
         allGenerators = FindObjectsByType<NumballGenerator>(FindObjectsSortMode.None);
 
-        // start hints
-        foreach (NubbieAgent nubbie in nubbies)
-        {
-            StartCoroutine(NubbieHintRoutine(nubbie));
-        }
-
         // no enemies at the start of the game
         DespawnEnemies();
+
+        // map spawn points to NavMesh so enemies spawn on NavMesh
+        foreach (Transform spawnPoint in spawnPointParent)
+        {
+            if (NavMesh.SamplePosition(spawnPoint.position, out NavMeshHit hit, 10f, NavMesh.AllAreas))
+            {
+                spawnPoint.position = hit.position;
+            }
+            else
+            {
+                Debug.LogError($"Spawn point {spawnPoint.name} could not find a NavMesh!");
+            }
+        }
     }
 
     void CalculoidSuggestPatrol()
@@ -71,24 +73,26 @@ public class Director : MonoBehaviour
                 continue;
             }
 
-            // apply random hint
-            Hint hint = RollHint();
+            CalculoidHint hint = GetCalculoidHint();
+            if (hint == null)
+            {
+                Debug.LogError("Hint was null. This should never occur.");
+                yield return new WaitForSeconds(1);
+                continue;
+            }
 
-            switch(hint)
+            switch(hint.type)
             {
                 // go towards player
-                case Hint.PlayerWhereabouts:
+                case CalculoidHintType.PlayerWhereabouts:
                     PlayerLocationHint();
                     break;
 
-                //case Hint.PlayerNearArea:
-                //    break;
-
-                case Hint.CollectNumballsNearby:
+                case CalculoidHintType.CollectNumballsNearby:
                     CollectNearbyNumballsHint();
                     break;
 
-                case Hint.CollectNumballsNearPlayer:
+                case CalculoidHintType.CollectNumballsNearPlayer:
                     CollectNumballsNearPlayerHint();
                     break;
             }
@@ -102,19 +106,104 @@ public class Director : MonoBehaviour
     {
         while(true)
         {
-            Vector3 patrolLocation = GetClosestGeneratorTo(calculoid.transform.position).transform.position;
-            nubbie.SuggestPatrol(patrolLocation);
+            // wait if we are not patrolling
+            if (!nubbie.IsPatrolling())
+            {
+                yield return new WaitForSeconds(1);
+                continue;
+            }
+
+            // get hint to give to Nubbie
+            NubbieHint hint = GetNubbieHint();
+            if (hint == null)
+            {
+                Debug.LogError("Hint was null. This should never occur.");
+                yield return new WaitForSeconds(1);
+                continue;
+            }
+
+            // now suggest patrolling hint
+            Vector3 patrolSuggestion;
+            switch (hint.type)
+            {
+                case NubbieHintType.GeneratorNearMe:
+
+                    patrolSuggestion = GetClosestGeneratorTo(nubbie.transform.position).transform.position;
+                    nubbie.SuggestPatrol(patrolSuggestion);
+                    break;
+
+                case NubbieHintType.GeneratorNearCalculoid:
+
+                    patrolSuggestion = GetClosestGeneratorTo(calculoid.transform.position).transform.position;
+                    nubbie.SuggestPatrol(patrolSuggestion);
+                    break;
+
+                case NubbieHintType.GeneratorNearPlayer:
+
+                    patrolSuggestion = GetClosestGeneratorTo(player.transform.position).transform.position;
+                    nubbie.SuggestPatrol(patrolSuggestion);
+                    break;
+            }
+
+
 
             // wait random duration
             yield return new WaitForSeconds(Random.Range(hintDelayRange.x, hintDelayRange.y));
         }
     }
 
-    Hint RollHint()
+    CalculoidHint GetCalculoidHint()
     {
-        // get random hint
-        System.Array hints = System.Enum.GetValues(typeof(Hint));
-        return (Hint) hints.GetValue(Random.Range(0, hints.Length));
+        // calculate sum of chances (should be 100 but this is more dynamic)
+        int maxChance = 0;
+        foreach (CalculoidHint hint in calculoidHints)
+        {
+            maxChance += hint.chance;
+        }
+
+        // now roll for hint chance
+        float roll = Random.Range(0, maxChance + 1);
+        int cumulativeChance = 0;
+
+        // get which hint we rolled
+        foreach (CalculoidHint hint in calculoidHints)
+        {
+            cumulativeChance += hint.chance;
+            if (roll <= cumulativeChance)
+            {
+                return hint;
+            }
+        }
+
+        // no hint found
+        return null;
+    }
+
+    NubbieHint GetNubbieHint()
+    {
+        // calculate sum of chances (should be 100 but this is more dynamic)
+        int maxChance = 0;
+        foreach (NubbieHint hint in nubbieHints)
+        {
+            maxChance += hint.chance;
+        }
+
+        // now roll for hint chance
+        float roll = Random.Range(0, maxChance + 1);
+        int cumulativeChance = 0;
+
+        // get which hint we rolled
+        foreach (NubbieHint hint in nubbieHints)
+        {
+            cumulativeChance += hint.chance;
+            if (roll <= cumulativeChance)
+            {
+                return hint;
+            }
+        }
+
+        // no hint found
+        return null;
     }
 
     void PlayerLocationHint()
@@ -207,15 +296,26 @@ public class Director : MonoBehaviour
     void SpawnEnemies()
     {
         // pick a location of interest and spawn Calculoid there
-        Transform spawnTransform = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount));
+        Transform spawnTransform = spawnPointParent.GetChild(Random.Range(0, spawnPointParent.childCount));
         calculoid.Spawn(spawnTransform.position);
         CalculoidSuggestPatrol();
 
         // same thing for all Nubbies
         foreach (NubbieAgent nubbie in nubbies)
         {
-            spawnTransform = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount));
+            spawnTransform = spawnPointParent.GetChild(Random.Range(0, spawnPointParent.childCount));
             nubbie.Spawn(spawnTransform.position);
+        }
+
+        // start giving hints to Nubbies
+        if (!hintRoutinesStarted)
+        {
+            foreach (NubbieAgent nubbie in nubbies)
+            {
+                StartCoroutine(NubbieHintRoutine(nubbie));
+            }
+
+            hintRoutinesStarted = true;
         }
     }
 
@@ -231,20 +331,27 @@ public class Director : MonoBehaviour
 
     void TeleportAway()
     {
-        Vector3 teleportLocation = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount)).position;
+        Vector3 teleportLocation = spawnPointParent.GetChild(Random.Range(0, spawnPointParent.childCount)).position;
 
-        // force teleport away from player
+        // force respawn away from player
         while (Vector3.Distance(teleportLocation, player.GetPosition()) < minPlayerDistanceFromSpawn)
         {
-            teleportLocation = calculoidSpawnParent.GetChild(Random.Range(0, calculoidSpawnParent.childCount)).position;
+            teleportLocation = spawnPointParent.GetChild(Random.Range(0, spawnPointParent.childCount)).position;
         }
 
-        teleport.InstantTeleport(teleportLocation);
+        calculoidTeleport.InstantTeleport(teleportLocation);
     }
 
     void RespawnNubbie(NubbieAgent nubbie)
     {
-        Vector3 respawnLocation = GetClosestGeneratorTo(calculoid.transform.position).transform.position;
+        Vector3 respawnLocation = spawnPointParent.GetChild(Random.Range(0, spawnPointParent.childCount)).position;
+
+        // force respawn away from player
+        while (Vector3.Distance(respawnLocation, player.GetPosition()) < minPlayerDistanceFromSpawn)
+        {
+            respawnLocation = spawnPointParent.GetChild(Random.Range(0, spawnPointParent.childCount)).position;
+        }
+
         nubbie.Spawn(respawnLocation);
     }
 

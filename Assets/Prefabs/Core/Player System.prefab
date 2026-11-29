@@ -2895,7 +2895,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCamera
   playerViewpoint: {fileID: 8237597094026691885}
-  cameraDamp: 10
+  cameraDamp: 50
 --- !u!1 &8582971536334701814
 GameObject:
   m_ObjectHideFlags: 0

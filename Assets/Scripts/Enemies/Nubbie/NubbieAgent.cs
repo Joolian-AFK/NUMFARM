@@ -42,6 +42,7 @@ public class NubbieAgent : MonoBehaviour
 
     // events
     public event System.Action<NubbieAgent> DestinationReached;
+    public event System.Action Attacked;
     public event System.Action<NubbieAgent> Died;
 
     public enum Behavior
@@ -56,7 +57,10 @@ public class NubbieAgent : MonoBehaviour
     Behavior behavior;
     Coroutine behaviorRoutine;
 
-    WaitForSeconds behaviorUpdateWait = new(0.125f);
+    WaitForSeconds behaviorUpdateWait = new(0.25f);
+    
+    WaitForSeconds destinationReachedInterval = new(5f);    // to avoid spamming director with notifications that nubbies have reached destination
+    Coroutine destinationReachedCooldown;
 
     void Start()
     {
@@ -90,7 +94,7 @@ public class NubbieAgent : MonoBehaviour
     void SwitchBehavior(Behavior newBehavior, bool forced = false)
     {
         // can we even switch behaviors?
-        if (!forced && !CanSwitchBehavior(newBehavior))
+        if (isActiveAndEnabled && !forced && !CanSwitchBehavior(newBehavior))
             return;
 
         ClearOldBehavior();
@@ -101,6 +105,7 @@ public class NubbieAgent : MonoBehaviour
     {
         // clean up previous behavior first
         if (behaviorRoutine != null) StopCoroutine(behaviorRoutine);
+
 
         switch (behavior)
         {
@@ -148,9 +153,10 @@ public class NubbieAgent : MonoBehaviour
         while(true)
         {
             // detect when we arrive at destination
-            if (!agent.pathPending && agent.remainingDistance <= destinationReachedThreshold)
+            if (destinationReachedCooldown == null && !agent.pathPending && agent.remainingDistance <= destinationReachedThreshold)
             {
                 DestinationReached?.Invoke(this);   // allows Director to redirect Nubbie agent
+                destinationReachedCooldown = StartCoroutine(DestinationReachedCooldown());
             }
 
             // if our destination has switched, set new destination
@@ -191,9 +197,8 @@ public class NubbieAgent : MonoBehaviour
             // if player is too close, keep fleeing
             if (Vector3.Distance(player.GetPosition(), transform.position) < fleeDistanceThreshold)
             {
-                // flight goes on for longer
-                fleeTimer -= Time.deltaTime;
-                if (fleeTimer < 0f) fleeTimer = 0f;
+                // flight resets
+                fleeTimer = 0f;
             }
 
             else
@@ -203,6 +208,7 @@ public class NubbieAgent : MonoBehaviour
                 if (fleeTimer > fleeDuration)
                 {
                     SwitchBehavior(Behavior.Patrol);
+                    yield break;
                 }
             }
 
@@ -221,11 +227,19 @@ public class NubbieAgent : MonoBehaviour
             // go to nearest Numball visible
             Numball numball = frontDetector.GetClosestNumball(transform.position);
 
+            // if we see the player, prioritize fleeing
+            if (vision.IsPlayerSeen)
+            {
+                SwitchBehavior(Behavior.Flee);
+                yield break;
+            }
+
             // if numball does not exist or we fail to pathfind
-            if (numball == null || !SetDestination(numball.transform.position))
+            if (numball == null || !SetDestination(numball.transform.position, false))
             {
                 // switch back to patrol
                 SwitchBehavior(Behavior.Patrol);
+                yield break;
             }
         }
     }
@@ -268,13 +282,34 @@ public class NubbieAgent : MonoBehaviour
         }
     }
 
-    bool SetDestination(Vector3 destination)
+    bool SetDestination(Vector3 destination, bool allowBlockedPath = true)
     {
         NavMeshHit hit;
         if (NavMesh.SamplePosition(destination, out hit, 5f, NavMesh.AllAreas))
         {
-            agent.SetDestination(hit.position);
-            return true;
+            NavMeshPath path = new();
+            if (!agent.CalculatePath(hit.position, path)) return false;
+
+            switch (path.status)
+            {
+                case NavMeshPathStatus.PathComplete:
+
+                    agent.SetPath(path);
+                    return true;
+
+                case NavMeshPathStatus.PathPartial:
+
+                    if (allowBlockedPath)
+                    {
+                        agent.SetDestination(path.corners[path.corners.Length - 1]);
+                        return true;
+                    }
+
+                    else return false;
+
+                case NavMeshPathStatus.PathInvalid:
+                    return false;
+            }            
         }
 
         return false;
@@ -282,11 +317,12 @@ public class NubbieAgent : MonoBehaviour
 
     public void Attack(PlayerHealth playerHealth)
     {
-        if (!attacking)
+        if (behavior == Behavior.Chase && !attacking)
         {
             attacking = true;
             playerHealth.LoseHealth(damage);
             agent.isStopped = true;
+            Attacked?.Invoke();
 
             StartCoroutine(AttackCooldown());
         }
@@ -312,6 +348,7 @@ public class NubbieAgent : MonoBehaviour
     public void Spawn(Vector3 spawnPosition)
     {
         // set position
+        agent.enabled = false;
         transform.position = spawnPosition;
         agent.enabled = true;
 
@@ -321,7 +358,7 @@ public class NubbieAgent : MonoBehaviour
         SetSpeed(speed);
         gameObject.SetActive(true);
 
-        // begin patrol
+        // restart patrol
         agent.isStopped = false;
         SwitchBehavior(Behavior.Patrol, true);
         DestinationReached?.Invoke(this);           // this lets Director immediately give a destination to the Nubbie
@@ -329,8 +366,18 @@ public class NubbieAgent : MonoBehaviour
 
     public void Despawn()
     {
+        destinationReachedCooldown = null;   // when disabling nubbie, clear cooldown as well
         vacuum.Deactivate();
         agent.enabled = false;
         gameObject.SetActive(false);
     }
+
+    // cooldown so director does not get spammed with notifications
+    IEnumerator DestinationReachedCooldown()
+    {
+        yield return destinationReachedInterval;
+        destinationReachedCooldown = null;
+    }
+
+    public bool IsPatrolling() { return behavior == Behavior.Patrol; }
 }

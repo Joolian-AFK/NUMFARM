@@ -18,5 +18,13 @@ public class NubbieCollision : MonoBehaviour
             numball.Shatter();
             nubbie.HitByNumball(numball);
         }
+
+        // collision with player = attack
+        PlayerHealth player = collision.gameObject.GetComponentInParent<PlayerHealth>();
+
+        if (player != null)
+        {
+            nubbie.Attack(player);
+        }
     }
 }

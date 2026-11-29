@@ -21,6 +21,7 @@ public class NubbieAnimator : MonoBehaviour
 
         vacuum.VacuumStarted += PlayVacuum;
         vacuum.VacuumStopped += StopVacuum;
+        nubbie.Attacked += PlayAttack;
         nubbie.Died += DeathFX;
     }
 
@@ -28,6 +29,7 @@ public class NubbieAnimator : MonoBehaviour
     {
         vacuum.VacuumStarted -= PlayVacuum;
         vacuum.VacuumStopped -= StopVacuum;
+        nubbie.Attacked -= PlayAttack;
         nubbie.Died -= DeathFX;
     }
 
@@ -43,6 +45,11 @@ public class NubbieAnimator : MonoBehaviour
             animator.SetFloat("Velocity", nubbie.agent.velocity.magnitude / nubbie.agent.speed);
             yield return updateWait;
         }
+    }
+
+    void PlayAttack()
+    {
+        animator.SetTrigger("Attack");
     }
 
     void PlayVacuum()
