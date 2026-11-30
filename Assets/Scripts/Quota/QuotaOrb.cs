@@ -58,13 +58,6 @@ public class QuotaOrb : MonoBehaviour
         pulseRoutine = StartCoroutine(PulseRoutine(number));
     }
 
-    // when we have fulfilled our quota
-    public void Satisfy()
-    {
-        // WIP, just despawn for now
-        gameObject.SetActive(false);
-    }
-
     // coded in a way that makes the void increase as long as you keep feeding it Numballs!
     IEnumerator PulseRoutine(int number)
     {

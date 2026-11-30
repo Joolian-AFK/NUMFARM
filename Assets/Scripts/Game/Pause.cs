@@ -10,6 +10,12 @@ public class Pause : MonoBehaviour
         Instance = this;
     }
 
+    public void Unpause()
+    {
+        paused = false;
+        Time.timeScale = 1f;
+    }
+
     public void Toggle()
     {
         paused = !paused;

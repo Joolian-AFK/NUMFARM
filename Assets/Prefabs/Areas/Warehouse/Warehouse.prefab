@@ -3548,6 +3548,10 @@ PrefabInstance:
       propertyPath: sequence
       value: 
       objectReference: {fileID: 11400000, guid: 4883e9e9d632baf418fcf2703337a72e, type: 2}
+    - target: {fileID: 2763378859368302396, guid: 925118a793c97fe408da641b49ec862f, type: 3}
+      propertyPath: numbersUnlocked
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 4583330428442023258, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_VersionIndex
       value: 782
@@ -3748,6 +3752,10 @@ PrefabInstance:
       propertyPath: sequence
       value: 
       objectReference: {fileID: 11400000, guid: 4883e9e9d632baf418fcf2703337a72e, type: 2}
+    - target: {fileID: 2763378859368302396, guid: 925118a793c97fe408da641b49ec862f, type: 3}
+      propertyPath: numbersUnlocked
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 4583330428442023258, guid: 925118a793c97fe408da641b49ec862f, type: 3}
       propertyPath: m_VersionIndex
       value: 782

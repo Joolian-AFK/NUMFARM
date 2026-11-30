@@ -174,8 +174,8 @@
                 },
                 {
                     "name": "",
-                    "id": "02601f8a-1b75-4faf-a0f7-baae437620c5",
-                    "path": "<Keyboard>/#(E)",
+                    "id": "b591c8d9-2cc6-4ac6-98c2-1127de51b664",
+                    "path": "<Keyboard>/e",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -208,7 +208,7 @@
                 {
                     "name": "up",
                     "id": "8a530247-0d1b-48e8-a3fc-a2d43fe42a8e",
-                    "path": "<Keyboard>/#(W)",
+                    "path": "<Keyboard>/w",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -219,7 +219,7 @@
                 {
                     "name": "down",
                     "id": "7434d87e-bd97-4b1d-9bfe-8a4581e82ec4",
-                    "path": "<Keyboard>/#(S)",
+                    "path": "<Keyboard>/s",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -230,7 +230,7 @@
                 {
                     "name": "left",
                     "id": "2e3924df-edf3-45e6-9f56-a0ed09e2deea",
-                    "path": "<Keyboard>/#(A)",
+                    "path": "<Keyboard>/a",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -241,7 +241,7 @@
                 {
                     "name": "right",
                     "id": "f3e1754d-c672-44e6-a603-12407695a30a",
-                    "path": "<Keyboard>/#(D)",
+                    "path": "<Keyboard>/d",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -372,8 +372,30 @@
                 },
                 {
                     "name": "",
-                    "id": "ce045fa8-869f-4928-86ca-64b805660502",
-                    "path": "<Keyboard>/#(R)",
+                    "id": "67fa7cd7-dafe-4f6a-b122-d862203a0503",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Inventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a241ef2c-2738-4e85-bfbc-52f4971f201a",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Inventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a530270a-3da8-4b57-81cf-e5c1744bbbdd",
+                    "path": "<Keyboard>/tab",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -449,6 +471,17 @@
                 },
                 {
                     "name": "",
+                    "id": "b309a86c-38f8-4e38-b716-c573e538e3f5",
+                    "path": "<Keyboard>/delete",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Restart",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "85641faf-2dfb-4e21-a0e6-e471fcce0045",
                     "path": "<Gamepad>/start",
                     "interactions": "",
@@ -462,6 +495,17 @@
                     "name": "",
                     "id": "bae606b5-2ce9-48bd-ab1d-5303305f66ba",
                     "path": "<Keyboard>/leftAlt",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pause",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9c019420-0f6d-4695-8434-7f46ae795616",
+                    "path": "<Keyboard>/escape",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

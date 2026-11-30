@@ -11,13 +11,11 @@ public class NubbieAnimator : MonoBehaviour
     public ParticleSystem vacuumParticles;
     public GameObject deathParticlesPrefab;
 
-    Coroutine updateRoutine;
-
     WaitForSeconds updateWait = new(0.125f);
     
     void OnEnable()
     {
-        updateRoutine = StartCoroutine(AnimationRoutine());
+        StartCoroutine(AnimationRoutine());
 
         vacuum.VacuumStarted += PlayVacuum;
         vacuum.VacuumStopped += StopVacuum;
@@ -35,7 +33,7 @@ public class NubbieAnimator : MonoBehaviour
 
     void DeathFX(NubbieAgent nubbie)
     {
-        Instantiate(deathParticlesPrefab, nubbie.transform.position, Quaternion.identity);
+        Instantiate(deathParticlesPrefab, nubbie.deathPosition, Quaternion.identity);
     }
 
     IEnumerator AnimationRoutine()

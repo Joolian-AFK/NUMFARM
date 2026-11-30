@@ -39,6 +39,7 @@ public class NubbieAgent : MonoBehaviour
 
     Vector3 suggestedRoamLocation;
     float destinationReachedThreshold = 1f;
+    public Vector3 deathPosition { get; private set; }
 
     // events
     public event System.Action<NubbieAgent> DestinationReached;
@@ -266,6 +267,7 @@ public class NubbieAgent : MonoBehaviour
 
         SwitchBehavior(Behavior.Dead);
         DropNumballs();
+        deathPosition = transform.position;
         Died?.Invoke(this);
     }
 

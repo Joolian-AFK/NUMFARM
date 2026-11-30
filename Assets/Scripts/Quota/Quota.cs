@@ -3,15 +3,14 @@ using UnityEngine;
 
 public class Quota : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
-    public QuotaOrb quotaVoid;
-
     [Header("ATTRIBUTES")]
     public int filledQuota = 0;
     public int targetQuota = 100;
 
-    bool won = false;
+    bool fulfilled = false;
+
     public event Action<int, int> QuotaUpdate;
+    public event Action Fulfilled;
 
     void Start()
     {
@@ -30,20 +29,14 @@ public class Quota : MonoBehaviour
             filledQuota = targetQuota;
 
             // win game
-            if (!won)
+            if (!fulfilled)
             {
-                won = true;
-                Win();
+                fulfilled = true;
+                Fulfilled?.Invoke();
             }
         }
 
         // quota updated for anyone listening (like the UI)
         QuotaUpdate.Invoke(filledQuota, targetQuota);
-    }
-
-    public void Win()
-    {
-        quotaVoid.Satisfy();
-        Debug.Log("Wow! You won!!!!!");
     }
 }
