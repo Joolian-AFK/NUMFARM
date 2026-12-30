@@ -1680,6 +1680,7 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 1
+  input: {fileID: 1283147324280356980}
   speed: 8.75
   runSpeed: 17.5
   vacuumSpeed: 7.5
@@ -1700,6 +1701,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 100
   healthUpgradeHeals: 0
+  invincibilityDuration: 0.25
 --- !u!114 &2877452818957929286
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3019,6 +3021,9 @@ MonoBehaviour:
   vacuumSpread: 0.125
   ejectForce: 25
   verticalForce: 2.5
+  initialFireDelay: 0.5
+  lessFireDelayPerShot: 0.05
+  minimumFireDelay: 0.1
   handAdjustSpeed: 30
   vacuumAdjustSpeed: 15
   aimAdjustSpeed: 30

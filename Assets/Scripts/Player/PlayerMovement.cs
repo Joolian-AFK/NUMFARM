@@ -2,13 +2,13 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("DEPENDENCIES")]
+    [Header("REFERENCES")]
     public PlayerVacuum vacuum;             // to change speed when using vacuum
+    public PlayerInput input;               // I wonder why I need input to move the player?????
     public Rigidbody body;                  // to move the player
     public Transform viewpoint;             // camera follows this viewpoint
     public Transform feet;                  // to cast ray and check for ground below
     public LayerMask groundLayer;           // layer to check to enable jump
-    PlayerInput input;                      // I wonder why I need input to move the player?????
     PlayerStamina stamina;                  // to determine when we can run
     PlayerInventory inventory;              // to avoid looking around when inventory is open
     PlayerAnimator animator;                // to animate player
@@ -36,7 +36,6 @@ public class PlayerMovement : MonoBehaviour
     void Start()
     {
         // get our dependencies
-        input = GetComponent<PlayerInput>();
         stamina = GetComponent<PlayerStamina>();
         inventory = GetComponent<PlayerInventory>();
         animator = GetComponent<PlayerAnimator>();
@@ -153,4 +152,18 @@ public class PlayerMovement : MonoBehaviour
     }
 
     public Vector3 GetPosition() { return transform.position; }
+
+
+    void EditSensitivity(float scrollAmount)
+    {
+        if (!inventory.IsOpen)
+        {
+            lookSensitivity += scrollAmount;
+        }
+    }
+
+    void OnEnable()
+    {
+        input.Scrolled += EditSensitivity;
+    }
 }
